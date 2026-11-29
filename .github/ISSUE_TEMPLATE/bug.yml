@@ -1,0 +1,14 @@
+name: Bug report
+description: Reproducible defect without sensitive data
+title: "[BUG] "
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected and actual behavior, version
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized logs and data mode (live, fixture, paper)
