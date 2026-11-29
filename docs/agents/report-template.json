@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task_id": "REQUIRED",
+  "run_id": "REQUIRED",
+  "agent": "REQUIRED",
+  "base_sha": "REQUIRED",
+  "head_sha": "REQUIRED",
+  "status": "blocked",
+  "changed_paths": [],
+  "criteria": [],
+  "tests": [
+    {
+      "command": "REQUIRED",
+      "exit_code": null,
+      "classification": "fixture",
+      "artifact": null
+    }
+  ],
+  "findings": [],
+  "known_limitations": [],
+  "approval_requested": false,
+  "next_action": "Fill with actual run evidence"
+}

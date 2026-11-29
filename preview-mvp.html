@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090D">
+<title>AlvaroFi · Liquidity Intelligence</title>
+<style>
+:root {
+  color-scheme: dark;
+  --obsidian: #08090d;
+  --glass: #161820bd;
+  --glass-deep: #10121bd9;
+  --line: #f3e4cb22;
+  --line-soft: #e8e2d215;
+  --ink: #f5f0e7;
+  --muted: #b6b6c4;
+  --dim: #a3a5b8;
+  --gold: #d6b46a;
+  --gold-light: #f3dca4;
+  --base: #0052ff;
+  --blue-ink: #9ebaff;
+  --emerald: #83deb2;
+  --risk: #f1a9a7;
+  --radius: 22px;
+  --radius-sm: 11px;
+  --shadow: 0 16px 44px #02030755, inset 0 1px #fff1d70c;
+  --speed: 180ms;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--obsidian);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 0;
+  background: radial-gradient(ellipse 700px 480px at 83% 4%, #593f1b26, transparent 90%),
+              radial-gradient(ellipse 780px 525px at 53% 34%, #102d6d25, transparent 94%), var(--obsidian);
+}
+[hidden] { display: none !important; }
+a { color: var(--gold-light); text-underline-offset: 3px; }
+a, button { -webkit-tap-highlight-color: transparent; }
+button, select, input { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled, select:disabled { cursor: default; opacity: .64; }
+:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 1rem; top: -9rem; z-index: 10; background: #27252c; padding: .8rem; }
+.skip:focus { top: 1rem; }
+.shell { display: grid; grid-template-columns: 218px minmax(0,1fr); max-width: 1680px; min-height: 100vh; margin: auto; }
+.rail {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2.75rem;
+  padding: 1.65rem 1rem 1.35rem; border-right: 1px solid var(--line-soft);
+  background: #0c0e14d9; z-index: 5;
+}
+.wordmark { display: flex; align-items: center; gap: .63rem; color: var(--ink); text-decoration: none; font-size: 1.4rem; letter-spacing: -.06em; font-weight: 650; }
+.rail .wordmark { margin-inline: .45rem; }
+.wordmark-accent { color: var(--gold-light); }
+.logo { flex: none; position: relative; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(145deg,#f1d99823,#3430223b 68%); border: 1px solid #d6b46a70; box-shadow: inset 0 1px #fff5bc32,0 6px 12px #0006; }
+.logo::before, .logo::after, .logo i { content: ""; position: absolute; background: var(--gold-light); border-radius: 2px; }
+.logo::before, .logo::after { width: 2px; height: 17px; top: 8px; }
+.logo::before { transform: translateX(-4px) rotate(25deg); }
+.logo::after { transform: translateX(4px) rotate(-25deg); }
+.logo i { width: 12px; height: 2px; bottom: 10px; }
+nav { display: grid; gap: .28rem; }
+nav a { position: relative; display: flex; align-items: center; min-height: 43px; gap: .61rem; color: var(--muted); font-size: .87rem; text-decoration: none; padding: .6rem .64rem; border-radius: 10px; border: 1px solid transparent; white-space: nowrap; transition: background var(--speed),color var(--speed),border-color var(--speed); }
+nav a:hover, nav a[aria-current] { color: var(--ink); background: #d6b46a12; border-color: #d6b46a29; }
+nav a::after { position: absolute; left: -1px; top: 25%; bottom: 25%; width: 2px; content: ""; border-radius: 5px; background: var(--gold); opacity: 0; transform: scaleY(.4); transition: transform var(--speed),opacity var(--speed); }
+nav a[aria-current]::after { opacity: 1; transform: scaleY(1); }
+.nav-icon { display: inline-grid; width: 1.25rem; place-items: center; color: var(--gold); font-size: 1rem; }
+.rail-base { margin-top: auto; display: flex; align-items: center; gap: .6rem; padding: .65rem; border: 1px solid #93a9ff20; border-radius: 12px; background: #23345c29; text-decoration: none; color: var(--ink); font-size: .8rem; }
+.rail-base strong, .rail-base small { display: block; }
+.rail-base small { color: var(--muted); }
+.base-icon { display: grid; place-items: center; height: 30px; width: 30px; border-radius: 9px; color: #e6edff; background: #0052ff7a; font-weight: 700; }
+main { min-width: 0; padding: 0 clamp(1rem,3.15vw,3.45rem) 1.3rem; }
+.top { display: flex; justify-content: space-between; gap: .75rem; align-items: center; min-height: 78px; }
+.breadcrumb, .top-actions { display: flex; gap: .62rem; align-items: center; }
+.breadcrumb { color: var(--dim); font-size: .84rem; }
+.breadcrumb strong { color: var(--ink); font-weight: 550; }
+.wallet-label { padding: .19rem .48rem; border: 1px solid #9ebaff37; color: var(--blue-ink); background: #0052ff13; border-radius: 10px; font-size: .73rem; white-space: nowrap; }
+.button, .small-button, .mode-selector button { min-height: 42px; padding: .56rem .78rem; border: 1px solid var(--line); color: var(--ink); background: #e7eaff09; border-radius: var(--radius-sm); font-weight: 650; transition: background var(--speed), border-color var(--speed), transform var(--speed); }
+.button:not(:disabled):hover, .small-button:not(:disabled):hover { border-color: #d6b46a75; background: #d6b46a1b; transform: translateY(-1px); }
+.wallet-button { display: flex; gap: .48rem; align-items: center; color: var(--gold-light); border-color: #d6b46a62; background: #d6b46a13; }
+.small-button { min-height: 39px; font-size: .82rem; }
+.glass { border: 1px solid var(--line); background: linear-gradient(147deg,#fff4df07,transparent 38%),var(--glass); box-shadow: var(--shadow); border-radius: var(--radius); }
+@supports (backdrop-filter: blur(12px)) {
+  .glass { backdrop-filter: blur(15px) saturate(124%); }
+}
+section { scroll-margin-top: 22px; }
+.hero { min-height: clamp(285px,33vw,352px); position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; padding: clamp(1.35rem,4vw,3.5rem); border-color: #d8bc8742; background: radial-gradient(ellipse at 78% 64%,#734d2d2b,transparent 58%),linear-gradient(112deg,#16141e,#10121a 52%,#17171d); }
+.hero-content { position: relative; z-index: 1; max-width: 100%; animation: arrive 450ms ease-out both; }
+.eyebrow, .section-label { color: var(--gold-light); font-size: .69rem; letter-spacing: .16em; font-weight: 680; text-transform: uppercase; }
+.eyebrow { display: flex; align-items: center; gap: .52rem; margin: 0 0 1rem; }
+.eyebrow>span { width: 7px; height: 7px; border: 1px solid var(--gold-light); border-radius: 2px; transform: rotate(45deg); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-family: Georgia,"Times New Roman",serif; font-size: clamp(3.15rem,6.1vw,6rem); font-weight: 400; line-height: .91; letter-spacing: -.065em; color: #fbf4e8; }
+h1 span { color: var(--gold); }
+.hero-subtitle { margin: .95rem 0 1.24rem; color: #d1cad0; font-size: clamp(.92rem,1.45vw,1.12rem); }
+.hero-controls, .mode-selector { display: flex; gap: .42rem; align-items: center; flex-wrap: wrap; }
+.network { display: inline-flex; align-items: center; gap: .48rem; min-height: 44px; padding: .58rem .75rem; text-decoration: none; border: 1px solid #7598ff48; background: #16244d80; color: #dce6ff; border-radius: var(--radius-sm); font-size: .84rem; font-weight: 650; }
+.network-dot { width: .58rem; height: .58rem; border-radius: 50%; background: var(--base); box-shadow: inset 0 0 0 1px #95b0ff,0 0 8px #0052ff59; }
+.mode-selector { gap: .16rem; padding: .18rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #090b12aa; }
+.mode-selector button { min-height: 36px; padding: .36rem .66rem; color: var(--muted); background: transparent; border-color: transparent; font-size: .83rem; border-radius: 8px; }
+.mode-selector button[aria-pressed=true] { color: var(--gold-light); background: #d6b46a1b; border-color: #d6b46a39; box-shadow: inset 0 1px #fff2cb17; }
+.hero-art { position: absolute; inset: -8% -1% -25% 43%; z-index: -1; opacity: .94; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at 55% 46%,#d99a4d23 0%,transparent 58%); }
+.orb { position: absolute; left: 23%; top: 10%; width: clamp(240px,35vw,515px); aspect-ratio: 1; border-radius: 50%; transform: rotate(-19deg); border: 1px solid #d6b46a52; background: radial-gradient(ellipse at 22% 4%, #ffedce80 0, #c99a4a2b 12%, transparent 29%), radial-gradient(ellipse at 67% 77%, #2754ac52 0, #0b1b4f07 55%), radial-gradient(ellipse at 60% 46%,#b17b3715 20%,#a16c2040 78%,#d6b46a55 100%); box-shadow: -13px -9px 38px #e8bb5f1c, inset 10px 13px 48px #eecb8840, inset -15px -28px 66px #03061782; animation: drift 10s ease-in-out infinite alternate; }
+.orbit { position: absolute; left: -2%; top: 31%; width: 124%; height: 24%; border-radius: 50%; transform: rotate(-26deg); border: 1px solid transparent; border-top-color: #f3dca46b; border-bottom-color: #b89b5354; box-shadow: inset 0 -2px 12px #ca934618; }
+.orbit-two { top: 35%; height: 34%; border-top-color: #819fff44; border-bottom-color: #cda66134; transform: rotate(-32deg); }
+.orbit-three { top: 24%; height: 28%; border-top-color: #f3dca429; border-bottom-color: #f3dca459; transform: rotate(-20deg); }
+.orb-dust { position: absolute; inset: 0; background: radial-gradient(ellipse at 67% 31%,#fff1d1ab 0 1px,transparent 3px),radial-gradient(ellipse at 24% 62%,#f4ce8d8f 0 1px,transparent 3px),radial-gradient(ellipse at 81% 68%,#809dff8f 0 1px,transparent 3px); }
+.bar, .section-head, .controls, .selects, .market-footer { display: flex; gap: .7rem; align-items: center; }
+.bar { justify-content: space-between; min-height: 55px; font-size: .79rem; }
+.bar p { color: var(--muted); }
+.bar p::before { content: ""; display: inline-block; margin-right: .48rem; width: 7px; height: 7px; vertical-align: 1px; border-radius: 50%; background: var(--gold); }
+.bar p[data-tone=live]::before { background: var(--emerald); }
+.bar p[data-tone=error]::before { background: var(--risk); }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .78rem; margin-bottom: 1.05rem; }
+.metric { min-width: 0; min-height: 117px; padding: .85rem .97rem; border-radius: 18px; transition: transform var(--speed),border-color var(--speed); }
+.metric-top { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .77rem; }
+.metric-icon { display: inline-grid; place-items: center; flex: none; width: 23px; height: 23px; border: 1px solid #d6b46a26; border-radius: 7px; color: var(--gold-light); background: #d6b46a12; }
+.metric strong { display: block; margin: .33rem 0 .1rem; overflow-wrap: anywhere; color: var(--ink); font-size: clamp(1.2rem,2.3vw,1.92rem); letter-spacing: -.045em; line-height: 1.08; font-variant-numeric: tabular-nums; }
+.metric small { color: var(--muted); font-size: .72rem; }
+.metric.risk-metric .metric-icon { color: var(--risk); }
+.panel { min-width: 0; padding: clamp(.9rem,2.2vw,1.42rem); margin-bottom: 1rem; }
+.section-head { align-items: end; justify-content: space-between; flex-wrap: wrap; margin-bottom: .95rem; }
+.section-label { display: flex; align-items: center; gap: .38rem; margin-bottom: .36rem; color: var(--gold); }
+h2 { font-size: clamp(1.35rem,2.3vw,1.86rem); line-height: 1.12; letter-spacing: -.043em; font-weight: 630; }
+h3 { font-size: .94rem; color: var(--ink); }
+p { color: var(--muted); }
+h2+p, h3+p { margin-top: .34rem; }
+.section-head p { font-size: .87rem; }
+.controls, .selects { align-items: end; flex-wrap: wrap; }
+.controls input { width: clamp(122px,14vw,185px); }
+.controls select { width: auto; }
+.selects>label { flex: 1 1 135px; min-width: 0; }
+label { display: block; color: var(--muted); font-size: .78rem; }
+input:not([type=range]), select { display: block; margin-top: .22rem; min-width: 0; width: 100%; padding: .47rem .56rem; border: 1px solid #d8d5ee31; border-radius: 9px; color: var(--ink); background: #0b0e17af; min-height: 41px; }
+input::placeholder { color: var(--dim); }
+input[type=range] { display: block; min-width: 0; width: 100%; accent-color: var(--gold); }
+.scroll { overflow: auto; scrollbar-color: #777165 #14151b; }
+.market-scroll { border: 1px solid var(--line-soft); border-radius: 13px; background: #0b0d15a3; }
+table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.market-table { min-width: 805px; }
+th,td { padding: .68rem .64rem; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+th { color: var(--muted); background: #b1a8ca0a; font-size: .73rem; font-weight: 650; }
+td { font-size: .84rem; }
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background var(--speed); }
+tbody tr:hover, tbody tr:focus-within { background: #d6b46a0b; }
+.numeric { text-align: right; }
+.rank, .field-note { color: var(--dim); font-size: .72rem; }
+.field-note { display: block; margin-top: .12rem; }
+.yield-positive { color: var(--emerald); font-weight: 650; }
+.pair-cell { display: flex; align-items: center; gap: .52rem; }
+.token-stack { display: inline-flex; align-items: center; flex: none; }
+.token { display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; border: 1px solid #c5d1f966; background: #272e44; color: #e7eaff; font-size: .66rem; font-weight: 700; }
+.token+ .token { margin-left: -5px; outline: 2px solid #11131a; }
+.token-blue { background: #23477b; color: #e0edff; }
+.token-gold { background: #594224; color: #ffe6c2; border-color: #d5ae7677; }
+.pool-button { display: inline-block; min-height: 34px; background: none; border: 0; color: var(--ink); padding: .13rem 0; text-align: left; font-weight: 650; }
+.pool-button:hover { color: var(--gold-light); text-decoration: underline; text-underline-offset: 3px; }
+.risk-tag { display: inline-block; padding: .15rem .43rem; border: 1px solid #f3a09b2d; background: #f3a09b12; color: var(--risk); border-radius: 7px; font-size: .72rem; }
+.risk-tag.neutral { color: var(--muted); background: #e0d5ef0e; border-color: var(--line); }
+.row-action { min-height: 36px; min-width: 36px; padding: .28rem; border-radius: 8px; border: 1px solid var(--line); background: #b5add00c; color: var(--gold-light); }
+.row-action:hover { background: #d6b46a22; }
+.market-footer { align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-top: .64rem; }
+.market-footer>a { font-size: .79rem; }
+.foot { color: var(--muted); font-size: .76rem; margin-top: .8rem; }
+.market-footer .foot { margin: 0; }
+.lower { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(255px,1fr); gap: .9rem; }
+.comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; margin: .72rem 0; }
+.compare-card, .research-block { min-width: 0; padding: .72rem; background: var(--glass-deep); border: 1px solid var(--line-soft); border-radius: 12px; }
+.compare-card { overflow-wrap: anywhere; }
+.compare-card p { font-size: .81rem; margin-top: .27rem; }
+.compare-card .value { color: var(--ink); font-variant-numeric: tabular-nums; }
+.compare-card a { display: inline-block; margin-top: .35rem; font-size: .76rem; }
+.sliders { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .72rem; }
+output { color: var(--gold-light); font-weight: 700; }
+.analyst-panel { background: radial-gradient(ellipse at 100% 0%,#0052ff22,transparent 65%),var(--glass); }
+.analyst-panel label, .research-block, .primary, #analysis, #wallet-portfolio { margin-top: .65rem; }
+.research-block p, .research-block ul { color: var(--muted); font-size: .81rem; }
+.research-block ul { margin: .24rem 0 0; padding-left: 1.15rem; }
+.primary { color: #1e1710; border-color: #f3dca4ad; background: linear-gradient(115deg,#e3c68b,#d6b46a); }
+.primary:not(:disabled):hover { background: #f3dca4; }
+#analysis { white-space: pre-wrap; color: var(--ink); font-size: .87rem; }
+.badge { display: inline-block; color: var(--gold-light); font-size: .78rem; font-weight: 700; margin: .3rem 0; }
+.plot-frame:has(canvas:not([hidden])) { margin-top: .7rem; padding: .38rem; background: #0b0e1766; border: 1px solid var(--line-soft); border-radius: 13px; }
+canvas { display: block; width: 100%; height: 235px; animation: arrive 280ms ease-out; }
+summary { cursor: pointer; color: var(--gold-light); }
+.data-details { margin-top: .65rem; }
+.portfolio-status { margin-top: .62rem; border: 1px solid var(--line); padding: .6rem; border-radius: 9px; overflow-wrap: anywhere; }
+/* Restrained glass finish; retain existing card geometry and content. */
+.metric, .panel, .compare-card, .research-block {
+  background-image: linear-gradient(135deg,#f3dca40b,transparent 42%,#f3dca403);
+  box-shadow: 0 12px 32px #02030740, inset 0 1px #fff3d91a, inset 0 -1px #ffffff04;
+  transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
+}
+.analyst-panel {
+  background-image: linear-gradient(135deg,#f3dca40b,transparent 42%),radial-gradient(ellipse at 100% 0%,#0052ff22,transparent 65%);
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .metric, .panel {
+    background-color: #161820ad;
+    -webkit-backdrop-filter: blur(16px) saturate(128%);
+    backdrop-filter: blur(16px) saturate(128%);
+  }
+}
+@media (hover:hover) and (pointer:fine) {
+  .metric:hover, .panel:hover, .compare-card:hover, .research-block:hover {
+    border-color: #d6b46a42;
+    box-shadow: 0 16px 36px #02030755, inset 0 1px #f3dca42a, inset 0 -1px #ffffff06;
+  }
+  .metric:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .metric:hover { transform: none; }
+}
+footer { display: flex; flex-wrap: wrap; gap: .28rem .7rem; padding: .4rem 0; font-size: .77rem; color: var(--muted); }
+footer strong { color: var(--gold-light); }
+.skeleton { display: block; width: min(100%,100px); min-width: 25px; height: 12px; border-radius: 6px; background: linear-gradient(98deg,#cbd0f112 30%,#e8d8b72a 47%,#cbd0f112 64%); background-size: 230% 100%; animation: sweep 1.7s ease-in-out infinite; }
+.metric .skeleton { margin: .55rem 0 .4rem; height: 20px; }
+@keyframes sweep { to { background-position: -180% 0; } }
+@keyframes arrive { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: rotate(-19deg) translateY(0); } to { transform: rotate(-17deg) translateY(-7px); } }
+@media (max-width:1120px) {
+  .shell { grid-template-columns: 185px minmax(0,1fr); }
+  .lower { grid-template-columns: minmax(0,1.5fr) minmax(238px,1fr); }
+}
+@media (max-width:860px) {
+  .shell { display: block; }
+  .rail { position: static; height: auto; gap: .7rem; padding: .75rem 1rem .52rem; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .rail .wordmark { margin-inline: 0; }
+  nav { display: flex; gap: .28rem; padding-bottom: .23rem; overflow-x: auto; scrollbar-width: thin; }
+  nav a { min-height: 40px; padding: .48rem .55rem; }
+  .rail-base { display: none; }
+  .top { min-height: 61px; }
+  .hero { min-height: 290px; }
+}
+@media (max-width:590px) {
+  .rail { position: static; }
+  .top { min-height: 58px; }
+  .breadcrumb>span { display: none; }
+  .wallet-label { padding-inline: .34rem; font-size: .64rem; }
+  .wallet-button { font-size: .82rem; }
+  .hero { min-height: 278px; }
+  .hero-art { inset-inline-start: 35%; opacity: .62; }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+  .metric { min-height: 102px; padding: .68rem; }
+  .lower { grid-template-columns: 1fr; gap: 0; }
+  .controls { width: 100%; gap: .45rem; }
+  .controls label:first-child { flex: 1 0 100%; }
+  .controls input { width: 100%; }
+  .bar { gap: .35rem; }
+}
+@media (max-width:365px) {
+  .hero { padding: 1rem; }
+  h1 { font-size: 2.75rem; }
+  .comparison, .sliders { grid-template-columns: 1fr; }
+  .top-actions { gap: .35rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* HLB-01 reuses the existing glass, controls and table components. */
+.hlb-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:.7rem; margin-top:.7rem; }
+.hlb-actions, .hlb-results { margin-top:.85rem; }
+#hlb-rankings td:last-child { white-space:normal; min-width:180px; max-width:280px; }
+#hlb-rankings td { vertical-align:top; }
+
+</style>
+
+
+
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do danych</a>
+<div class="shell">
+  <aside class="rail">
+    <a href="#overview" class="wordmark"><span class="logo" aria-hidden="true"><i></i></span><span>Alvaro<span class="wordmark-accent">Fi</span></span></a>
+    <nav id="nav" aria-label="Nawigacja">
+      <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">◈</span>Overview</a>
+      <a href="#market"><span class="nav-icon" aria-hidden="true">▤</span>Liquidity Pools</a>
+      <a href="#hlb"><span class="nav-icon" aria-hidden="true">◇</span>HLB-01 Bot</a>
+      <a href="#strategies"><span class="nav-icon" aria-hidden="true">⇄</span>Strategies</a>
+      <a href="#analyst"><span class="nav-icon" aria-hidden="true">✧</span>AI Pool Analyst</a>
+      <a href="#portfolio"><span class="nav-icon" aria-hidden="true">▣</span>Portfolio</a>
+      <a href="#history"><span class="nav-icon" aria-hidden="true">⌁</span>Analytics</a>
+      <a href="#settings"><span class="nav-icon" aria-hidden="true">⚙</span>Settings</a>
+    </nav>
+    <a class="rail-base" href="#settings"><span class="base-icon" aria-hidden="true">B</span><span><strong>Base Mainnet</strong><small>Sieć danych</small></span></a>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="top">
+      <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Overview</strong></div>
+      <div class="top-actions"><span class="wallet-label">Tylko odczyt</span><button type="button" class="button wallet-button" id="wallet" disabled title="Portfel jest dostępny po uruchomieniu serwera"><span aria-hidden="true">▣</span><span id="wallet-button-text">Wallet offline</span></button></div>
+    </header>
+    <section class="hero glass" id="overview" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"><div class="orb"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orb-dust"></div></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span aria-hidden="true"></span>Aerodrome Finance / Base</p>
+        <h1 id="hero-title">Liquidity<br>Intelligence<span aria-hidden="true">.</span></h1>
+        <p class="hero-subtitle">Smarter liquidity. Clearer risk. Better decisions.</p>
+        <div class="hero-controls">
+          <a href="#settings" class="network"><span class="network-dot" aria-hidden="true"></span>Base</a>
+          <div class="mode-selector" role="group" aria-label="Źródło danych"><button type="button" id="live" disabled aria-pressed="false">Rynek · wymaga serwera</button><button type="button" id="demo" aria-pressed="false">Symulacja</button></div>
+        </div>
+      </div>
+    </section>
+    <div class="bar"><p id="status" role="status">Ładowanie danych rynku…</p><button type="button" class="small-button" id="reload"><span aria-hidden="true">↻</span> Odśwież</button></div>
+    <div class="metrics" id="metrics" aria-label="Podsumowanie katalogu"></div>
+    <section class="panel glass market-panel" id="market">
+      <div class="section-head">
+        <div><div class="section-label"><span aria-hidden="true">◈</span> MARKET INTELLIGENCE</div><h2>Liquidity Pools</h2><p id="coverage">Katalog obserwowanych pul Aerodrome</p></div>
+        <div class="controls">
+          <label>Para lub protokół<input type="search" id="filter" placeholder="Szukaj pul…"></label>
+          <label>Typ puli<select id="pool-type"><option value="all">Wszystkie</option><option value="classic">Classic</option><option value="concentrated">Slipstream</option><option value="unknown">Do weryfikacji</option></select></label>
+          <label>Sortuj według<select id="sort"><option value="tvl">TVL ↓</option><option value="volume">Wolumen 24 h ↓</option><option value="total">APY ↓</option><option value="feeApr">APR opłat ↓</option></select></label>
+        </div>
+      </div>
+      <div class="scroll market-scroll" tabindex="0" role="region" aria-label="Tabela rankingowa pul">
+        <table class="market-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Para tokenów</th><th scope="col">Protokół</th><th scope="col" class="numeric">TVL</th><th scope="col" class="numeric">APY / APR</th><th scope="col" class="numeric">Wolumen 24 h</th><th scope="col" class="numeric">Opłata swap</th><th scope="col">Ryzyko IL</th><th scope="col"><span class="sr-only">Porównanie</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="market-footer"><p class="foot" id="row-count" role="status"></p><p class="foot">Zmienność par: brak porównywalnej serii dla katalogu.</p><a href="#settings">Źródła i metodologia <span aria-hidden="true">↗</span></a></div>
+    </section>
+    <section class="panel glass" id="hlb" aria-labelledby="hlb-title">
+      <div class="section-head"><div><div class="section-label">HLB-01 · HYBRID LIQUIDITY</div><h2 id="hlb-title">Hybrid Liquidity Bot</h2><p>Rynek Base · wykonanie wyłącznie papierowe · silnik regułowy</p></div><span class="wallet-label">PAPER ONLY</span></div>
+      <p class="foot">Skan: WETH/USDC, cbBTC/WETH i USDC/USDbC. Ograniczony katalog dostawcy, standard i wspierana fabryka Slipstream. Wyniki scenariusza nie są zarobkiem ani backtestem.</p>
+      <form id="hlb-form">
+        <div class="selects">
+          <label>Portfel<select id="hlb-scope"><option value="treasury">Treasury</option><option value="user">Niezależny użytkownik</option></select></label>
+          <label>Tryb<select id="hlb-mode"><option value="approval">Approval · zatwierdź plan</option><option value="auto">Auto · zapis papierowy po ocenie</option></select></label>
+          <label>Budżet papierowy USD<input id="hlb-budget" type="number" min="100" max="10000000" value="10000" required></label>
+        </div>
+        <details class="data-details"><summary>Limity ryzyka i założenia scenariusza</summary>
+          <div class="hlb-fields">
+            <label>Min. TVL USD<input name="minTvl" data-group="limits" type="number" min="0" max="1000000000000" value="100000" required></label>
+            <label>Min. obrót 24 h USD<input name="minVolume24h" data-group="limits" type="number" min="0" max="1000000000000" value="10000" required></label>
+            <label>Maks. ocena ryzyka / 100<input name="maxRiskScore" data-group="limits" type="number" min="0" max="100" value="65" required></label>
+            <label>Maks. udział jednej puli %<input name="maxPoolPct" data-group="limits" type="number" min="1" max="100" value="30" required></label>
+            <label>Maks. Slipstream %<input name="maxConcentratedPct" data-group="limits" type="number" min="0" max="100" value="30" required></label>
+            <label>Maks. alokacja portfela %<input name="maxDeployedPct" data-group="limits" type="number" min="0" max="100" value="80" required></label>
+            <label>Maks. liczba pozycji<input name="maxPositions" data-group="limits" type="number" min="1" max="8" value="4" required></label>
+            <label>Horyzont dni<input name="days" data-group="assumptions" type="number" min="1" max="365" value="30" required></label>
+            <label>Udział dostępnych opłat (0–1)<input name="feeCapture" data-group="assumptions" type="number" min="0" max="1" step="0.01" value="0.5" required></label>
+            <label>Gaz round-trip USD / pozycja<input name="gasUsd" data-group="assumptions" type="number" min="0" max="20" step="0.01" value="2" required></label>
+            <label>Slippage każdej strony, bps<input name="slippageBps" data-group="assumptions" type="number" min="0" max="100" value="30" required></label>
+            <label>Przyszły stosunek cen (volatile)<input name="relativePriceRatio" data-group="assumptions" type="number" min="0.01" max="100" step="0.01" value="1.1" required></label>
+            <label>Założona strata stable %<input name="stableLossPct" data-group="assumptions" type="number" min="0" max="100" step="0.1" value="1" required></label>
+            <label>Założona strata Slipstream %<input name="concentratedLossPct" data-group="assumptions" type="number" min="0" max="100" step="0.1" value="5" required></label>
+            <label>Slipstream: czas w zakresie (0–1)<input name="concentratedUptime" data-group="assumptions" type="number" min="0" max="1" step="0.01" value="0.5" required></label>
+          </div>
+          <p class="foot">Gaz, slippage, udział opłat, zakres i straty są założeniami użytkownika. Brakujące nagrody są wyłączone z wyniku. Zmienność: cena bazowego tokena w USD, nie relacja cen pary. Risk score to heurystyka, nie prawdopodobieństwo straty. Stały limit świeżości 300 s, gazu 20 USD i slippage 100 bps; inne wartości dostępne przez API.</p>
+        </details>
+        <button class="button primary" type="submit" id="hlb-create" disabled>Utwórz nowy portfel papierowy</button>
+      </form>
+      <div class="controls hlb-actions"><button class="small-button" id="hlb-scan" disabled>Skanuj rynek</button><button class="small-button" id="hlb-evaluate" disabled>Oceń i przydziel</button><button class="small-button" id="hlb-approve" disabled>Zatwierdź plan papierowy</button><button class="small-button" id="hlb-monitor" disabled>Monitoruj pozycje</button></div>
+      <p id="hlb-status" class="foot" role="status">HLB-01 wymaga uruchomienia serwera. Treasury i użytkownik mają osobne rejestry. Sesje wygasają po 24 h lub restarcie serwera.</p>
+      <div class="research-block"><p id="hlb-balance">Brak aktywnego portfela papierowego.</p></div>
+      <div class="scroll market-scroll hlb-results" tabindex="0" role="region" aria-label="Ranking HLB-01"><table><thead><tr><th>Pula / strategia</th><th>TVL / obrót 24 h</th><th>Opłata / APR brutto</th><th>Zmienność / nagrody</th><th>Ryzyko / ranking</th><th>Scenariusz przed gazem</th><th>Decyzja</th></tr></thead><tbody id="hlb-rankings"></tbody></table></div>
+      <div id="hlb-plan" class="research-block"></div>
+      <div id="hlb-positions" class="research-block"></div>
+      <div class="research-block">
+        <h3>Rotacja między sieciami</h3>
+        <p class="foot" id="hlb-rotation-description">cbBTC/USDC · 10 000 USD kapitału wirtualnego · 30 dni. Dane obu scenariuszy są symulowane.</p>
+        <div class="controls" aria-describedby="hlb-rotation-description">
+          <button type="button" class="small-button" id="hlb-rotation" data-scenario="opportunity">Symuluj okazję na Solanie</button>
+          <button type="button" class="small-button" id="hlb-rotation-costly" data-scenario="costly">Symuluj drogi transfer</button>
+        </div>
+        <p id="hlb-rotation-status" role="status"></p>
+        <div id="hlb-rotation-results" hidden>
+          <p id="hlb-rotation-balance"></p>
+          <div class="scroll market-scroll" tabindex="0" role="region" aria-label="Porównanie czterech decyzji">
+            <table><thead><tr><th scope="col">Decyzja</th><th scope="col">Koszt ruchu</th><th scope="col">Prognoza netto · 30 dni</th><th scope="col">Przewaga nad utrzymaniem</th></tr></thead><tbody id="hlb-rotation-candidates"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="lower">
+      <section class="panel glass" id="strategies">
+        <div class="section-head"><div><div class="section-label"><span aria-hidden="true">⇄</span> STRATEGIES</div><h2>Porównaj strategie</h2><p>Dwie pule z tego samego zbioru danych.</p></div></div>
+        <div class="selects"><label>Pula A<select id="pool-a"></select></label><label>Pula B<select id="pool-b"></select></label></div>
+        <div id="comparison" class="comparison"></div>
+        <div class="sliders">
+          <label>Zmiana składowej nagród <output id="reward-val" for="reward">−50%</output><input id="reward" type="range" min="-100" max="100" value="-50"></label>
+          <label>Zmiana ceny względnej <output id="ratio-val" for="ratio">+50%</output><input id="ratio" type="range" min="-90" max="200" value="50"></label>
+        </div>
+        <p class="foot">Model IL dotyczy pul volatile 50/50 o stałym iloczynie. Porównuje pozycję z trzymaniem tokenów przed opłatami i nagrodami. APR opłat to szacunek brutto oparty na wolumenie 24 h, bieżącej opłacie i TVL. Scenariusz nagród zmienia tylko składową APY nagród.</p>
+      </section>
+      <section class="panel glass analyst-panel" id="analyst">
+        <div class="section-label"><span aria-hidden="true">✧</span> RESEARCH</div><h2>AI Pool Analyst</h2>
+        <p id="analyst-pool">Wybierz pulę A.</p>
+        <label>Pula do analizy<select id="analyst-select"></select></label>
+        <div class="research-block"><h3>Ryzyko pozycji</h3><p id="analyst-risk">Wybierz pulę, żeby sprawdzić profil ryzyka.</p></div>
+        <div class="research-block provenance"><h3>Pochodzenie danych</h3><ul id="analyst-sources"></ul></div>
+        <button type="button" id="ask" class="button primary">Wyjaśnij korzyści i ryzyka <span aria-hidden="true">↗</span></button>
+        <div role="status" id="analysis"></div>
+      </section>
+    </div>
+    <section class="panel glass history-panel" id="history">
+      <div class="section-head"><div><div class="section-label"><span aria-hidden="true">⌁</span> ANALYTICS</div><h2>Historia puli A</h2><p id="history-source" role="status">Wybierz pulę w porównywarce.</p></div>
+        <label>Metryka<select id="history-metric"><option value="price">Cena tokena bazowego w USD</option><option value="apy">Raportowany APY puli</option></select></label>
+      </div>
+      <div class="plot-frame"><canvas id="plot" height="235" role="img" aria-describedby="history-source" hidden></canvas></div>
+      <details id="history-data" hidden><summary>Wartości wykresu</summary><div class="scroll"><table><thead><tr><th scope="col">Data UTC</th><th scope="col">Wartość</th></tr></thead><tbody id="history-rows"></tbody></table></div></details>
+      <p class="foot">Cena tokena i raportowany APY to osobne serie. Wynik pozycji LP zależy m.in. od punktu wejścia, zakresu, opłat i nagród.</p>
+    </section>
+    <div class="lower">
+      <section class="panel glass" id="portfolio">
+        <div class="section-label"><span aria-hidden="true">▣</span> PORTFOLIO</div><h2>Portfel Base</h2>
+        <p>Wyświetl publiczny adres i saldo natywnego ETH. Zgoda w portfelu obejmuje odczyt adresu.</p>
+        <button class="small-button" id="wallet-portfolio" type="button" disabled>Portfel wymaga serwera</button>
+        <p class="status portfolio-status" id="wallet-status" role="status" hidden></p>
+      </section>
+      <section class="panel glass" id="settings">
+        <div class="section-label"><span aria-hidden="true">⚙</span> SETTINGS</div><h2>Sieć i dane</h2>
+        <p>Base Mainnet · chain ID 8453</p>
+        <a href="#overview">Zmień tryb: Rynek lub Symulacja</a>
+        <details class="data-details" open><summary>Źródła i metodologia</summary><p>TVL, wolumen i historia ceny: GeckoTerminal. APY: DefiLlama po dopasowaniu adresu. Opłata: Base RPC lub stawka raportowana przez GeckoTerminal.</p></details>
+      </section>
+    </div>
+    <footer><strong>AlvaroFi</strong><span>Dane rynkowe i scenariusze edukacyjne</span></footer>
+  </main>
+</div>
+<script>
+const BASE_CHAIN_ID = '0x2105';
+const isAddress = value => typeof value === 'string' && /^0x[a-f0-9]{40}$/i.test(value);
+
+async function readWallet(provider, authorize = false) {
+  if (typeof provider?.request !== 'function') throw new Error('Brak portfela przeglądarkowego EIP-1193.');
+  const accounts = await provider.request({method:authorize ? 'eth_requestAccounts' : 'eth_accounts'});
+  const address = Array.isArray(accounts) && accounts.find(isAddress);
+  if (!address) return null;
+  const chain = await provider.request({method:'eth_chainId'});
+  if (typeof chain !== 'string' || chain.toLowerCase() !== BASE_CHAIN_ID) return {address,isBase:false,eth:null};
+  let eth = null;
+  try {
+    const wei = await provider.request({method:'eth_getBalance',params:[address,'latest']});
+    if (typeof wei === 'string' && /^0x[a-f0-9]{1,64}$/i.test(wei)) {
+      const value = BigInt(wei);
+      const unit = 10n**18n;
+      const fractional = String(value % unit).padStart(18,'0').slice(0,6);
+      eth = value !== 0n && value < 10n**12n ? '<0.000001' : String(value/unit)+'.'+fractional;
+    }
+  } catch { /* Address and chain remain usable if the balance request fails. */ }
+  return {address,isBase:true,eth};
+}
+
+function liquidityScenario(pool, rewardChange) {
+  if (pool.rewards === null || pool.rewards < 0 || !Number.isFinite(rewardChange) || rewardChange < -100 || rewardChange > 100) return null;
+  return pool.rewards * (1 + rewardChange / 100);
+}
+
+function impermanentLoss(classification, priceRatio) {
+  if (classification !== 'volatile' || !Number.isFinite(priceRatio) || priceRatio <= 0) return null;
+  return (2 * Math.sqrt(priceRatio) / (1 + priceRatio) - 1) * 100;
+}
+
+const fixture = {"mode":"demo","fetchedAt":null,"stale":false,"warnings":[],"pools":[{"id":"demo-1","symbol":"USDC / TOKEN-A","strategy":"Aerodrome · symulacja","tvl":2100000,"total":3.9,"base":2.7,"rewards":1.2,"classification":"stable","volume":250000,"fee":0.05,"fees24h":null,"feeApr":null,"marketSource":"Symulacja","feeSource":"Symulacja","yieldSource":"Symulacja"},{"id":"demo-2","symbol":"WETH / TOKEN-B","strategy":"Aerodrome · symulacja","tvl":175000,"total":22,"base":7,"rewards":15,"classification":"volatile","volume":740000,"fee":0.3,"fees24h":null,"feeApr":null,"marketSource":"Symulacja","feeSource":"Symulacja","yieldSource":"Symulacja"},{"id":"demo-3","symbol":"WETH / TOKEN-C","strategy":"Aerodrome · symulacja","tvl":920000,"total":null,"base":5.4,"rewards":null,"classification":"concentrated","volume":null,"fee":null,"fees24h":null,"feeApr":null,"marketSource":"Symulacja","feeSource":"Symulacja","yieldSource":"Symulacja"},{"id":"demo-4","symbol":"USDC / TOKEN-D","strategy":"Aerodrome · symulacja","tvl":410000,"total":9.2,"base":6.9,"rewards":2.3,"classification":"volatile","volume":34000,"fee":0.05,"fees24h":null,"feeApr":null,"marketSource":"Symulacja","feeSource":"Symulacja","yieldSource":"Symulacja"}]};
+const paperFixtures = {"/api/hlb/rotation?scenario=opportunity":{"decision":"migrate","reason":"advantage-above-minimum","candidates":[{"decision":"hold","costUsd":0,"netReturnUsd":156.16,"eligible":true,"valid":true,"advantageUsd":0},{"decision":"rerange","costUsd":4,"netReturnUsd":152.08,"eligible":true,"valid":true,"advantageUsd":-4.08},{"decision":"switch-pool","costUsd":5,"netReturnUsd":151.04,"eligible":true,"valid":true,"advantageUsd":-5.12},{"decision":"migrate","costUsd":12,"netReturnUsd":348.71,"eligible":true,"valid":true,"advantageUsd":192.55}],"selected":{"decision":"migrate","costUsd":12,"netReturnUsd":348.71,"eligible":true,"valid":true,"advantageUsd":192.55},"mode":"paper","provenance":"fixture","scenario":"opportunity","action":"rotate","capitalUsd":10000,"horizonDays":30,"minAdvantageUsd":5,"source":{"chain":"base","annualNetYieldPct":19},"destination":{"chain":"solana","annualNetYieldPct":44},"costsUsd":{"exit":1,"swap":5,"bridge":5,"entry":1},"sourceReturnUsd":156.16,"destinationReturnUsd":360.71,"estimatedAdvantageUsd":192.55,"totalCostUsd":12,"estimatedNetReturnUsd":348.71,"endingValueUsd":10348.71,"capitalLocation":"Solana/Orca","balanceUsd":9988,"simulatedSteps":["exit","swap","bridge","entry"]},"/api/hlb/rotation?scenario=costly":{"decision":"hold","reason":"insufficient-advantage","candidates":[{"decision":"hold","costUsd":0,"netReturnUsd":156.16,"eligible":true,"valid":true,"advantageUsd":0},{"decision":"rerange","costUsd":4,"netReturnUsd":152.08,"eligible":true,"valid":true,"advantageUsd":-4.08},{"decision":"switch-pool","costUsd":5,"netReturnUsd":151.04,"eligible":true,"valid":true,"advantageUsd":-5.12},{"decision":"migrate","costUsd":232,"netReturnUsd":120.76,"eligible":true,"valid":true,"advantageUsd":-35.4}],"selected":{"decision":"hold","costUsd":0,"netReturnUsd":156.16,"eligible":true,"valid":true,"advantageUsd":0},"mode":"paper","provenance":"fixture","scenario":"costly","action":"hold","capitalUsd":10000,"horizonDays":30,"minAdvantageUsd":5,"source":{"chain":"base","annualNetYieldPct":19},"destination":{"chain":"solana","annualNetYieldPct":44},"costsUsd":{"exit":1,"swap":5,"bridge":225,"entry":1},"sourceReturnUsd":156.16,"destinationReturnUsd":352.76,"estimatedAdvantageUsd":-35.4,"totalCostUsd":0,"estimatedNetReturnUsd":156.16,"endingValueUsd":10156.16,"capitalLocation":"Base/Aerodrome","balanceUsd":10000,"simulatedSteps":[]}};
+const fetch = async (path, options) => {
+  if (Object.hasOwn(paperFixtures, path)) return {ok:true,json:async()=>paperFixtures[path]};
+  if (path === '/api/pools?mode=demo') return {ok:true,json:async()=>fixture};
+  if (path === '/api/analyst') {
+    const pool = fixture.pools.find(p => p.id === JSON.parse(options.body).id);
+    if (pool) return {ok:true,json:async()=>({kind:'rules',context:{sources:['Symulacja']},
+      text:'Sprawdź udział nagród i wrażliwość na zmianę relacji cen. W tej próbce porównujesz fikcyjne dane, więc wyniki służą do poznania interfejsu.'})};
+  }
+  return {ok:false,json:async()=>({error:'Podgląd offline. Uruchom serwer, żeby użyć danych rynku.'})};
+};
+
+const element = id => document.getElementById(id);
+const append = (parent,tag,text,className) => {
+  const child = document.createElement(tag);
+  child.textContent = text;
+  if (className) child.className = className;
+  parent.append(child);
+  return child;
+};
+const usd = new Intl.NumberFormat('pl-PL',{style:'currency',currency:'USD',maximumFractionDigits:2});
+const compact = new Intl.NumberFormat('pl-PL',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+const number = new Intl.NumberFormat('pl-PL',{maximumFractionDigits:4});
+const date = new Intl.DateTimeFormat('pl-PL',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Warsaw'});
+const day = new Intl.DateTimeFormat('pl-PL',{dateStyle:'medium',timeZone:'UTC'});
+const show = (value, formatter) => Number.isFinite(value) ? formatter(value) : 'Brak danych';
+const pct = value => show(value,n => number.format(n)+'%');
+const signed = value => (value > 0 ? '+' : '') + pct(value);
+const dataUrl = (path,params) => '/api/' + path + '?' + new URLSearchParams(params);
+const state = {mode:'live',loading:false,snapshot:null,chart:[],market:0,history:0,analysis:0};
+const selectors = ['pool-a','pool-b'].map(element);
+const chosen = index => state.snapshot?.pools.find(pool => pool.id === selectors[index].value);
+const analystSelect = element('analyst-select');
+const riskDetail = {
+  stable:'Odchylenie od parytetu może zwiększyć udział słabszego aktywa w puli.',
+  volatile:'Gdy relacja cen się zmienia, wartość pozycji może odbiegać od wartości samych trzymanych tokenów.',
+  concentrated:'Po wyjściu ceny poza zakres pozycja może przestać naliczać opłaty i zostać skupiona w jednym aktywie.',
+  classic:'Wariant stable lub volatile wymaga potwierdzenia w odczycie kontraktu.',
+  unknown:'Brak danych pozwalających ustalić model ryzyka puli.',
+};
+const riskLabels = {stable:'Odchylenie od parytetu',volatile:'Zmiana relacji cen',concentrated:'Wyjście z zakresu',classic:'Typ do weryfikacji',unknown:'Brak oceny'};
+const typeLabels = {stable:'Classic stable',volatile:'Classic volatile',concentrated:'Slipstream',classic:'Classic',unknown:'Do weryfikacji'};
+
+async function api(url, options = {}) {
+  const response = await fetch(url,options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Błąd źródła danych.');
+  return data;
+}
+
+const classic = new Set(['classic','stable','volatile']);
+const knownRisks = new Set(['stable','volatile','concentrated']);
+
+function addTokenIcons(target,symbol) {
+  const stack = append(target,'span','','token-stack');
+  stack.setAttribute('aria-hidden','true');
+  const tokens = symbol.split(/\s*\/\s*|–|\s+-\s+/).slice(0,2);
+  for (const name of tokens) {
+    const normalized = name.trim().toUpperCase();
+    const tone = /^(USDC|USDBC|WETH|ETH)\b/.test(normalized) ? ' token-blue' : /^(AERO|CBBTC|BTC)\b/.test(normalized) ? ' token-gold' : '';
+    append(stack,'span',normalized[0] || '·','token'+tone);
+  }
+}
+
+function drawMetrics(pools) {
+  const available = pools.filter(pool => Number.isFinite(pool.tvl));
+  const total = available.reduce((sum,pool) => sum+pool.tvl,0);
+  const apy = pools.map(pool => pool.total).filter(Number.isFinite);
+  const apr = pools.map(pool => pool.feeApr).filter(Number.isFinite);
+  const known = pools.filter(pool => knownRisks.has(pool.classification)).length;
+  const metrics = element('metrics');
+  metrics.replaceChildren();
+  metrics.setAttribute('aria-busy',String(state.loading));
+  const cards = [
+    ['◈','Total Value Locked',available.length ? compact.format(total) : 'Brak danych',available.length < pools.length ? 'Suma dostępnych wartości' : 'W ramach katalogu'],
+    ['▤','Available Pools',state.snapshot ? String(pools.length) : '—','Pule w wybranym trybie'],
+    ['⌁','Estimated APR / APY',apy.length ? pct(Math.max(...apy)) : apr.length ? pct(Math.max(...apr)) : 'Brak danych',
+      apy.length ? 'Najwyższy raportowany APY' : apr.length ? 'Najwyższy szacunek APR opłat' : 'Brak dostępnego APR i APY'],
+    ['◇','Risk Overview',pools.length ? known+' / '+pools.length : '—','Pule z opisanym profilem IL','risk-metric'],
+  ];
+  for (const [icon,label,value,note,style] of cards) {
+    const card = append(metrics,'article','','metric glass'+(style ? ' '+style : ''));
+    const header = append(card,'div','','metric-top');
+    append(header,'span',icon,'metric-icon').setAttribute('aria-hidden','true');
+    append(header,'span',label);
+    const amount = append(card,'strong',state.loading ? '' : value,state.loading ? 'skeleton' : undefined);
+    if (state.loading) amount.setAttribute('aria-hidden','true');
+    append(card,'small',state.loading ? 'Pobieranie danych…' : note);
+  }
+}
+
+function drawMarket() {
+  const pools = state.snapshot?.pools || [];
+  const term = element('filter').value.trim().toLowerCase();
+  const key = element('sort').value;
+  const type = element('pool-type').value || 'all';
+  const rows = pools.filter(pool => [pool.symbol,pool.strategy].some(text => text.toLowerCase().includes(term))
+    && (type === 'all' || (type === 'classic' ? classic.has(pool.classification) : pool.classification === type)))
+    .sort((a,b) => (b[key] ?? -Infinity)-(a[key] ?? -Infinity) || a.id.localeCompare(b.id));
+  const target = element('rows');
+  target.replaceChildren();
+  target.setAttribute('aria-busy',String(state.loading));
+  if (state.loading) {
+    for (let row=0;row<3;row++) {
+      const placeholder = append(target,'tr','');
+      placeholder.setAttribute('aria-hidden','true');
+      for (let cell=0;cell<9;cell++) append(append(placeholder,'td',''),'span','','skeleton');
+    }
+  }
+  rows.forEach((pool,index) => {
+    const row = append(target,'tr','');
+    append(row,'td',String(index+1),'rank');
+    const name = append(append(row,'td',''),'div','','pair-cell');
+    addTokenIcons(name,pool.symbol);
+    const button = append(name,'button',pool.symbol,'pool-button');
+    button.type = 'button';
+    button.setAttribute('aria-label','Ustaw pulę A · '+pool.symbol);
+    button.addEventListener('click',() => {
+      selectors[0].value = pool.id;
+      selectPool();
+      element('strategies').scrollIntoView({block:'start'});
+      selectors[0].focus({preventScroll:true});
+    });
+    const protocol = append(row,'td',state.mode === 'demo' ? 'Symulacja' : pool.strategy);
+    append(protocol,'span',typeLabels[pool.classification] || 'Typ do weryfikacji','field-note');
+    append(row,'td',show(pool.tvl,compact.format),'numeric');
+    const returns = append(row,'td','','numeric');
+    append(returns,'span',pct(pool.total),pool.total > 0 ? 'yield-positive' : undefined);
+    append(returns,'span',Number.isFinite(pool.feeApr) ? pct(pool.feeApr)+' APR szac.' : 'APR: brak danych','field-note');
+    append(row,'td',show(pool.volume,compact.format),'numeric');
+    const fee = append(row,'td',pct(pool.fee),'numeric');
+    if (pool.feeSource) fee.title = pool.feeSource;
+    append(append(row,'td',''),'span',riskLabels[pool.classification] || 'Brak oceny','risk-tag'+(knownRisks.has(pool.classification) ? '' : ' neutral'));
+    const compare = append(append(row,'td',''),'button','+ B','row-action');
+    compare.type = 'button';
+    compare.setAttribute('aria-label','Porównaj jako pulę B · '+pool.symbol);
+    compare.addEventListener('click',() => {
+      selectors[1].value = pool.id;
+      drawComparison();
+      element('strategies').scrollIntoView({block:'start'});
+      selectors[1].focus({preventScroll:true});
+    });
+  });
+  if (!rows.length && !state.loading) {
+    append(append(target,'tr',''),'td',pools.length ? 'Brak pul pasujących do filtrów.' : 'Brak rekordów w tym trybie.').colSpan = 9;
+  }
+  element('row-count').textContent = state.loading ? 'Pobieranie katalogu…' : rows.length+' z '+pools.length+' pul';
+}
+
+function drawComparison() {
+  const reward = Number(element('reward').value), ratio = Number(element('ratio').value);
+  element('reward-val').textContent = signed(reward);
+  element('ratio-val').textContent = signed(ratio);
+  const comparison = element('comparison');
+  comparison.replaceChildren();
+  selectors.forEach((_,index) => {
+    const pool = chosen(index);
+    if (!pool) return;
+    const card = append(comparison,'article','','compare-card');
+    append(card,'h3',pool.symbol);
+    append(card,'p',typeLabels[pool.classification] || pool.strategy);
+    const values = [
+      ['TVL',show(pool.tvl,compact.format)], ['Wolumen 24 h',show(pool.volume,compact.format)],
+      ['APY raportowany',pct(pool.total)], ['APY bazowy',pct(pool.base)], ['APY nagród',pct(pool.rewards)],
+      ['Stawka swap',pct(pool.fee)+(pool.feeSource ? ' · '+pool.feeSource : '')], ['Opłaty 24 h · szacunek brutto',show(pool.fees24h,usd.format)],
+      ['APR opłat · wskaźnik brutto',pct(pool.feeApr)],
+      ['APY nagród po zmianie',pct(liquidityScenario(pool,reward))],
+      ['IL względem HODL',show(impermanentLoss(pool.classification,1+ratio/100),n => pct(n))],
+    ];
+    for (const [label,value] of values) {
+      const line = append(card,'p',label+' ');
+      append(line,'span',value,'value');
+    }
+    if (pool.sourceLink) {
+      const anchor = append(card,'a','Sprawdź w GeckoTerminal');
+      anchor.href = pool.sourceLink;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+    }
+  });
+}
+
+function drawPlot() {
+  const points = state.chart;
+  const canvas = element('plot');
+  canvas.hidden = !points.length;
+  const table = element('history-data');
+  table.hidden = !points.length;
+  const rows = element('history-rows');
+  rows.replaceChildren();
+  if (!points.length) return;
+  const format = element('history-metric').value === 'apy' ? pct : value => show(value,usd.format);
+  for (const point of points) {
+    const row = append(rows,'tr','');
+    append(row,'td',day.format(new Date(point.timestamp*1000)));
+    append(row,'td',format(point.value));
+  }
+  const ratio = Math.min(2,window.devicePixelRatio || 1);
+  const width = canvas.clientWidth, height = 235;
+  if (width < 100) return;
+  canvas.width = width*ratio;
+  canvas.height = height*ratio;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(ratio,ratio);
+  ctx.font = '12px system-ui';
+  const values = points.map(point => point.value);
+  const low = Math.min(...values), high = Math.max(...values);
+  const left = 84, right = width-16, top = 16, bottom = height-30;
+  const start = points[0].timestamp, end = points.at(-1).timestamp;
+  const x = stamp => end === start ? (left+right)/2 : left+(right-left)*(stamp-start)/(end-start);
+  const y = v => high === low ? (top+bottom)/2 : bottom-(bottom-top)*(v-low)/(high-low);
+  ctx.fillStyle = '#c3b6a4';
+  ctx.strokeStyle = '#3b3327';
+  for (const factor of [0,.25,.5,.75,1]) {
+    if (factor && high === low) break;
+    const value = low+(high-low)*factor, position = y(value);
+    ctx.beginPath();
+    ctx.moveTo(left,position);
+    ctx.lineTo(right,position);
+    ctx.stroke();
+    ctx.fillText(format(value),2,position+4,left-7);
+  }
+  if (points.length > 1) {
+    const wash = ctx.createLinearGradient(0,top,0,bottom);
+    wash.addColorStop(0,'#d6b46a4d');
+    wash.addColorStop(1,'#d6b46a00');
+    ctx.beginPath();
+    ctx.moveTo(x(start),bottom);
+    for (const point of points) ctx.lineTo(x(point.timestamp),y(point.value));
+    ctx.lineTo(x(end),bottom);
+    ctx.closePath();
+    ctx.fillStyle = wash;
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#f3dca4';
+  ctx.fillStyle = '#b6b6c4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach(({timestamp,value},index) => {
+    if (index) ctx.lineTo(x(timestamp),y(value));
+    else ctx.moveTo(x(timestamp),y(value));
+  });
+  if (points.length === 1) ctx.arc(x(start),y(low),2,0,2*Math.PI);
+  ctx.stroke();
+  ctx.fillText(day.format(new Date(start*1000)),left,height-6);
+  if (end !== start && width >= 360) {
+    ctx.textAlign = 'right';
+    ctx.fillText(day.format(new Date(end*1000)),right,height-6);
+  }
+}
+
+async function history() {
+  const request = ++state.history;
+  const pool = chosen(0), source = element('history-source');
+  state.chart = [];
+  drawPlot();
+  if (!pool) { source.textContent = 'Wybierz pulę w porównywarce.'; return; }
+  if (state.mode === 'demo') { source.textContent = 'Próbka demonstracyjna zawiera bieżące wartości symulowane. Historia jest dostępna w trybie Rynek.'; return; }
+  source.textContent = 'Ładowanie historii dla '+pool.symbol+'…';
+  try {
+    const result = await api(dataUrl('history',{id:pool.id,metric:element('history-metric').value}));
+    if (request !== state.history) return;
+    state.chart = result.points;
+    source.textContent = result.points.length ? result.source + (result.stale ? ' · zapis z pamięci podręcznej' : '') : 'Brak wiarygodnej serii dla wybranej puli i metryki.';
+    drawPlot();
+  } catch {
+    if (request === state.history) source.textContent = 'Źródło historii jest chwilowo niedostępne.';
+  }
+}
+
+function selectPool() {
+  state.analysis++;
+  element('analysis').replaceChildren();
+  element('ask').disabled = !chosen(0);
+  const pool = chosen(0);
+  analystSelect.value = selectors[0].value;
+  element('analyst-pool').textContent = 'Analiza, porównanie i historia korzystają z puli A.';
+  element('analyst-risk').textContent = pool ? riskDetail[pool.classification] || riskDetail.unknown : 'Wybierz pulę, żeby sprawdzić profil ryzyka.';
+  const sources = element('analyst-sources');
+  sources.replaceChildren();
+  if (pool) {
+    const sourceLines = [
+      ['TVL i wolumen',pool.marketSource],
+      ['Opłata swap',pool.feeSource],
+      ['APY',Number.isFinite(pool.total) || Number.isFinite(pool.base) || Number.isFinite(pool.rewards) ? pool.yieldSource : null],
+    ];
+    for (const [label,source] of sourceLines) append(sources,'li',label+' · '+(source || 'Brak danych'));
+  }
+  drawComparison();
+  history();
+}
+
+async function load(mode) {
+  const previous = mode === state.mode ? selectors.map(item => item.value) : [];
+  const request = ++state.market;
+  state.mode = mode;
+  state.snapshot = null;
+  state.loading = true;
+  element('status').setAttribute('data-tone','loading');
+  for (const id of ['live','demo']) element(id).setAttribute('aria-pressed',String(id === mode));
+  for (const select of [...selectors,analystSelect]) {
+    select.replaceChildren();
+    select.disabled = true;
+  }
+  element('status').textContent = mode === 'live' ? 'Ładowanie danych rynku…' : 'Ładowanie symulacji…';
+  element('coverage').textContent = mode === 'live' ? 'Katalog obserwowanych pul Aerodrome' : 'Fikcyjne pule demonstracyjne';
+  drawMetrics([]);
+  drawMarket();
+  selectPool();
+  try {
+    const snapshot = await api(dataUrl('pools',{mode}));
+    if (request !== state.market) return;
+    state.snapshot = snapshot;
+    state.loading = false;
+    const label = snapshot.mode === 'demo' ? 'SYMULACJA · fikcyjne dane'
+      : (snapshot.stale ? 'RYNEK · ostatni dostępny odczyt' : 'RYNEK · ostatnie pobranie')+' · '+date.format(new Date(snapshot.fetchedAt));
+    element('status').textContent = [label,...snapshot.warnings].join(' · ');
+    element('status').setAttribute('data-tone',snapshot.mode === 'live' && !snapshot.stale ? 'live' : 'notice');
+    [...selectors,analystSelect].forEach((select,index) => {
+      snapshot.pools.forEach(pool => {
+        append(select,'option',pool.symbol+' · '+(typeLabels[pool.classification] || pool.strategy)).value = pool.id;
+      });
+      select.disabled = !snapshot.pools.length;
+      select.selectedIndex = Math.min(index,snapshot.pools.length-1);
+      if (snapshot.pools.some(pool => pool.id === previous[index])) select.value = previous[index];
+    });
+    drawMetrics(snapshot.pools);
+    drawMarket();
+    selectPool();
+  } catch (error) {
+    if (request !== state.market) return;
+    state.loading = false;
+    element('status').setAttribute('data-tone','error');
+    element('status').textContent = (mode === 'live' ? 'RYNEK · ' : 'SYMULACJA · ') + error.message;
+    drawMetrics([]);
+    drawMarket();
+  }
+}
+
+let walletRequest = 0;
+let walletConnected = false;
+const walletActions = [element('wallet'),element('wallet-portfolio')];
+function walletText(connected) {
+  const text = connected ? 'Odłącz widok' : 'Connect Wallet';
+  element('wallet-button-text').textContent = text;
+  element('wallet-portfolio').textContent = text;
+}
+async function wallet(authorize) {
+  if (!authorize && !walletConnected) return;
+  const request = ++walletRequest;
+  const status = element('wallet-status');
+  status.hidden = false;
+  status.textContent = 'Odczyt portfela…';
+  walletActions.forEach(button => { button.disabled = true; });
+  try {
+    const info = await readWallet(window.ethereum,authorize);
+    if (walletRequest !== request) return;
+    walletConnected = Boolean(info);
+    status.textContent = !info ? 'Nie udostępniono adresu.' : info.address + (info.isBase
+      ? ' · Base · ' + (info.eth === null ? 'saldo niedostępne' : info.eth+' ETH')
+      : ' · Wybierz Base w swoim portfelu, aby odczytać saldo.');
+    walletText(walletConnected);
+  } catch (error) {
+    if (request === walletRequest) status.textContent = error.code === 4001 ? 'Dostęp do adresu nie został udzielony.' : (window.ethereum ? 'Odczyt portfela jest niedostępny.' : 'Brak obsługiwanego portfela przeglądarkowego.');
+  } finally {
+    if (walletRequest === request) walletActions.forEach(button => { button.disabled = false; });
+  }
+}
+
+walletActions.forEach(button => button.addEventListener('click',() => {
+  if (walletConnected) {
+    walletConnected = false;
+    walletRequest++;
+    element('wallet-status').hidden = true;
+    element('wallet-status').textContent = '';
+    walletText(false);
+    return;
+  }
+  element('portfolio').scrollIntoView({block:'start'});
+  wallet(true);
+}));
+for (const event of ['accountsChanged','chainChanged']) window.ethereum?.on?.(event,() => wallet(false));
+element('ask').addEventListener('click',async () => {
+  const pool = chosen(0);
+  if (!pool) return;
+  const request = ++state.analysis;
+  const box = element('analysis');
+  box.textContent = 'Przygotowuję analizę…';
+  element('ask').disabled = true;
+  try {
+    const result = await api('/api/analyst',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pool.id,mode:state.mode})});
+    if (request !== state.analysis) return;
+    box.replaceChildren();
+    append(box,'div',result.kind === 'openai' ? 'Analiza AI' : 'Analiza regułowa','badge');
+    append(box,'div',result.text);
+    if (result.note) append(box,'p',result.note,'foot');
+    append(box,'p','Źródła danych · '+result.context.sources.join(', '),'foot');
+  } catch (error) {
+    if (request === state.analysis) box.textContent = error.message;
+  } finally {
+    if (request === state.analysis) element('ask').disabled = false;
+  }
+});
+element('filter').addEventListener('input',drawMarket);
+element('sort').addEventListener('change',drawMarket);
+element('pool-type').addEventListener('change',drawMarket);
+analystSelect.addEventListener('change',() => {
+  selectors[0].value = analystSelect.value;
+  selectPool();
+});
+selectors[0].addEventListener('change',selectPool);
+selectors[1].addEventListener('change',drawComparison);
+element('history-metric').addEventListener('change',history);
+for (const id of ['reward','ratio']) element(id).addEventListener('input',drawComparison);
+for (const id of ['live','demo']) element(id).addEventListener('click',() => load(id));
+element('reload').addEventListener('click',() => load(state.mode));
+function updateNavigation() {
+  const links = element('nav').querySelectorAll('a');
+  const target = Array.from(links).find(a => a.getAttribute('href') === window.location.hash) || links[0];
+  if (!target) return;
+  for (const a of links) {
+    if (a === target) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+  element('breadcrumb').textContent = target.lastChild.textContent.trim();
+}
+window.addEventListener('hashchange',updateNavigation);
+updateNavigation();
+window.addEventListener('resize',drawPlot);
+load('demo');
+{const decisions = {
+  hold: 'Utrzymaj pozycję',
+  rerange: 'Zmień zakres',
+  'switch-pool': 'Zmień pulę na Base',
+  migrate: 'Przenieś pozycję na Solanę',
+};
+const reasons = {
+  'advantage-above-minimum': 'Przewaga po kosztach przekracza wymagany próg.',
+  'insufficient-advantage': 'Po kosztach przewaga ruchu jest poniżej wymaganego progu lub mu równa.',
+  'stale-market': 'Dane rynku utraciły aktualność.',
+  'expired-quote': 'Wycena transferu wygasła.',
+  'risk-limit': 'Ruch przekracza ustawiony limit.',
+};
+const usd = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'USD' });
+const rotationElement = id => document.getElementById('hlb-rotation-' + id);
+const scenarioButtons = [document.getElementById('hlb-rotation'), rotationElement('costly')];
+for (const button of scenarioButtons) {
+  button.addEventListener('click', async () => {
+    for (const control of scenarioButtons) control.disabled = true;
+    const status = rotationElement('status');
+    rotationElement('results').hidden = true;
+    status.textContent = 'Obliczam decyzję…';
+    try {
+      const response = await fetch('/api/hlb/rotation?scenario=' + button.dataset.scenario);
+      if (!response.ok) throw Error('rotation request failed');
+      const result = await response.json();
+      if (result.provenance !== 'fixture' || result.mode !== 'paper' || !decisions[result.decision] ||
+          !reasons[result.reason] || result.candidates.length !== 4 ||
+          ![result.balanceUsd, result.totalCostUsd, result.endingValueUsd].every(Number.isFinite)) {
+        throw Error('invalid paper scenario');
+      }
+      const rows = result.candidates.map(candidate => {
+        const row = document.createElement('tr');
+        for (const value of [decisions[candidate.decision], ...[candidate.costUsd, candidate.netReturnUsd,
+          candidate.advantageUsd].map(amount => usd.format(amount))]) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.appendChild(cell);
+        }
+        return row;
+      });
+      rotationElement('candidates').replaceChildren(...rows);
+      status.textContent = decisions[result.decision] + '. ' + reasons[result.reason];
+      rotationElement('balance').textContent = 'Kapitał po decyzji: ' + usd.format(result.balanceUsd) +
+        ' · ' + result.capitalLocation + '. Koszt wykonania: ' + usd.format(result.totalCostUsd) +
+        '. Prognozowana wartość po ' + result.horizonDays + ' dniach: ' + usd.format(result.endingValueUsd) + '.';
+      rotationElement('results').hidden = false;
+    } catch {
+      status.textContent = 'Nie udało się obliczyć scenariusza. Spróbuj ponownie.';
+    } finally {
+      for (const control of scenarioButtons) control.disabled = false;
+    }
+  });
+}
+}
+</script>
+</body>
+</html>

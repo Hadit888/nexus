@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlvaroFi · Laboratorium płynności</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui,sans-serif;background:#0b101b;color:#f3f2ee;--gold:#edcf92;--muted:#b4bdce;--line:#343b4d;--panel:#141d2e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#26324a,transparent 58%),#0b101b}main{max-width:1120px;margin:auto;padding:clamp(1rem,4vw,3rem)}header{margin:1rem 0 1.5rem}strong{color:var(--gold)}h1{font:clamp(2.4rem,7vw,4.2rem)/1.02 Georgia,serif;letter-spacing:-.04em;margin:.55rem 0 .8rem}h2{font:1.65rem/1.1 Georgia,serif;margin:.2rem 0 1rem}p{color:var(--muted);max-width:70ch}.brand{letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--gold)}.panel{padding:clamp(.8rem,3vw,1.4rem);border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:1rem}label{display:inline-flex;gap:.45rem;align-items:center;margin:.35rem .7rem .55rem 0;flex-wrap:wrap}input,select,button{font:inherit;background:#0c1322;color:#f3f2ee;border:1px solid #60718e;border-radius:7px;padding:.45rem .6rem;min-height:42px;max-width:100%}button{cursor:pointer}a{color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.6rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;min-width:80px}th{color:var(--gold);font-size:.88rem}.scroll{overflow-x:auto}.small{font-size:.88rem}output{font-weight:700;color:var(--gold)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.card{border:1px solid var(--line);padding:.8rem;border-radius:8px}.card p{margin:.4rem 0}.card h3{margin:0 0 .4rem}.placeholder{color:var(--muted)}@media(max-width:630px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="brand">AlvaroFi</p><h1>Laboratorium płynności</h1><p id="source"></p></header>
+<section class="panel">
+<h2>Pule Aerodrome na Base</h2>
+<label>Para <input id="filter" type="search" placeholder="np. WETH"></label>
+<label>Sortowanie <select id="sort"><option value="tvl">TVL malejąco</option><option value="total">Raportowany APY malejąco</option></select></label>
+<div class="scroll"><table><thead><tr><th scope="col">Para</th><th scope="col">TVL</th><th scope="col">APY raportowany</th><th scope="col">APY bazowy</th><th scope="col">APY nagród</th><th scope="col">Sygnały do sprawdzenia</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="count" role="status" class="small"></p>
+</section>
+<section class="panel">
+<h2>Porównanie dwóch pul</h2>
+<label>Pula A <select id="pool-a"></select></label>
+<label>Pula B <select id="pool-b"></select></label>
+<div id="comparison" class="grid" aria-live="polite"></div>
+<h2>Scenariusz spadku lub wzrostu nagród</h2>
+<label>Zmiana APY nagród <input id="change" type="range" min="-100" max="100" value="-50"><output id="pct" for="change"></output></label>
+<p>Scenariusz zmienia tylko raportowany APY nagród. Wynik nie uwzględnia ceny tokenów, zakresu ceny, kosztów, warunków stakingu ani strat względem trzymania tokenów. Pola bazowe, nagrody i APY pochodzą z osobnych pól źródłowych.</p>
+</section>
+</main>
+<script>
+'use strict';
+function liquidityScenario(pool, rewardChange) {
+  if (pool.rewards === null || pool.rewards < 0 || !Number.isFinite(rewardChange) || rewardChange < -100 || rewardChange > 100) return null;
+  return pool.rewards * (1 + rewardChange / 100);
+}
+
+function impermanentLoss(classification, priceRatio) {
+  if (classification !== 'volatile' || !Number.isFinite(priceRatio) || priceRatio <= 0) return null;
+  return (2 * Math.sqrt(priceRatio) / (1 + priceRatio) - 1) * 100;
+}
+
+const data = {"demo":true,"pools":[{"id":"demo-1","symbol":"USDC / TOKEN-A","strategy":"Aerodrome · symulacja","tvl":2100000,"total":3.9,"base":2.7,"rewards":1.2,"classification":"unknown","signals":["Typ puli do weryfikacji"]},{"id":"demo-2","symbol":"WETH / TOKEN-B","strategy":"Aerodrome · symulacja","tvl":175000,"total":22,"base":7,"rewards":15,"classification":"unknown","signals":["TVL poniżej 250 tys. USD","Nagrody to co najmniej 50% raportowanych składowych","Typ puli do weryfikacji"]},{"id":"demo-3","symbol":"WETH / TOKEN-C","strategy":"Aerodrome · symulacja","tvl":920000,"total":null,"base":5.4,"rewards":null,"classification":"unknown","signals":["Niepełne dane","Typ puli do weryfikacji"]},{"id":"demo-4","symbol":"USDC / TOKEN-D","strategy":"Aerodrome · symulacja","tvl":410000,"total":9.2,"base":6.9,"rewards":2.3,"classification":"unknown","signals":["Typ puli do weryfikacji"]}],"builtAt":"2026-11-28T12:53:03.702Z"};
+const $ = id => document.getElementById(id);
+const percent = n => n === null ? 'Brak danych' : new Intl.NumberFormat('pl',{maximumFractionDigits:2}).format(n) + '%';
+const usd = n => n === null ? 'Brak danych' : new Intl.NumberFormat('pl',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+const attach = (parent, tag, text) => {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  parent.append(element);
+  return element;
+};
+$('source').textContent = data.demo
+  ? 'Dane demonstracyjne. Wartości i pule zostały przygotowane do testów interfejsu.'
+  : 'Wczytany snapshot w formacie DefiLlama. Raport utworzono ' + new Date(data.builtAt).toLocaleString('pl') + '. Czas utworzenia raportu nie określa świeżości danych.';
+const picks = ['pool-a','pool-b'].map($);
+picks.forEach(select => {
+  data.pools.forEach(pool => { attach(select,'option',pool.symbol + ' · ' + pool.strategy + ' · ' + pool.id).value = pool.id; });
+});
+picks[1].selectedIndex = Math.min(1, data.pools.length - 1);
+function drawRows() {
+  const term = $('filter').value.trim().toLowerCase();
+  const sort = $('sort').value;
+  const rows = data.pools.filter(pool => pool.symbol.toLowerCase().includes(term));
+  rows.sort((a,b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) || a.id.localeCompare(b.id));
+  $('rows').replaceChildren();
+  rows.forEach(pool => {
+    const row = attach($('rows'),'tr','');
+    [pool.symbol + ' · ' + pool.strategy,usd(pool.tvl),percent(pool.total),percent(pool.base),percent(pool.rewards),pool.signals.join(' · ') || 'Sprawdź dane źródłowe'].forEach(value => attach(row,'td',value));
+  });
+  $('count').textContent = rows.length ? 'Pule w wynikach: ' + rows.length : 'Brak pul pasujących do filtra.';
+}
+function compare() {
+  const delta = Number($('change').value);
+  $('pct').textContent = (delta > 0 ? '+' : '') + delta + '%';
+  $('comparison').replaceChildren();
+  picks.forEach((select,index) => {
+    const pool = data.pools.find(item => item.id === select.value);
+    const card = attach($('comparison'),'article','');
+    card.className = 'card';
+    attach(card,'h3',(index === 0 ? 'A · ' : 'B · ') + pool.symbol);
+    attach(card,'p','TVL ' + usd(pool.tvl) + ' · APY ' + percent(pool.total));
+    attach(card,'p','APY nagród w scenariuszu: ' + percent(liquidityScenario(pool,delta)));
+  });
+}
+$('filter').addEventListener('input', drawRows);
+$('sort').addEventListener('change', drawRows);
+picks.forEach(select => select.addEventListener('change', compare));
+$('change').addEventListener('input', compare);
+drawRows();
+compare();
+</script>
+</body>
+</html>

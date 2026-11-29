@@ -1,0 +1,17 @@
+{
+  "name": "CHAIN",
+  "status": "configured-not-running",
+  "instructions": "instructions.md",
+  "owned_paths": [
+    "backend/src/adapters/",
+    "backend/src/bots/hybrid-liquidity/scanner.ts",
+    "backend/src/bots/hybrid-liquidity/validator.ts"
+  ],
+  "workspace": "isolated-checkout-per-task",
+  "requires_task_path_lease": true,
+  "may_merge": false,
+  "may_deploy": false,
+  "may_sign": false,
+  "may_read_secrets": false,
+  "report_template": "docs/agents/report-template.json"
+}

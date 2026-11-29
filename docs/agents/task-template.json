@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task_id": "HLB-CHAIN-001",
+  "title": "Validate supported pool identity",
+  "agent": "CHAIN",
+  "status": "proposed",
+  "base_sha": "REQUIRED_BEFORE_ASSIGNMENT",
+  "branch": "feat/HLB-CHAIN-001-chain-pool-identity",
+  "allowed_paths": [
+    "backend/src/adapters/base-rpc/index.ts",
+    "test/hlb-chain.test.mjs"
+  ],
+  "forbidden_actions": [
+    "transactions",
+    "signing",
+    "production-write",
+    "secrets-read",
+    "merge",
+    "deploy"
+  ],
+  "dependencies": [],
+  "inputs": [
+    "official ABI and deployment sources",
+    "versioned pool schema"
+  ],
+  "acceptance": [
+    "Wrong chain rejected",
+    "Factory membership and tokens checked at one pinned block",
+    "No write RPC method reachable"
+  ],
+  "reviewers": [
+    "SENTINEL",
+    "ORACLE"
+  ],
+  "risk": "material",
+  "founder_approval": "required-before-merge",
+  "budget": {
+    "max_minutes": 45,
+    "max_retries": 2,
+    "max_usd": null
+  },
+  "evidence_required": [
+    "diff",
+    "test-report",
+    "source-links"
+  ],
+  "network": "read-only allowlist",
+  "approval_state": "not_requested"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "nexus",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "smoke:live": "node --env-file-if-exists=.env scripts/live.mjs",
+    "build:preview": "node scripts/preview.mjs",
+    "hlb:scan": "node --env-file-if-exists=.env backend/src/jobs/scan-pools.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.7.3",
+    "@types/node": "22.10.5"
+  }
+}

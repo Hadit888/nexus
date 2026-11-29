@@ -1,0 +1,7 @@
+{
+  "name": "nexus-hlb01-demo",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.18"},
+  "scripts": {"start": "node start.mjs", "test": "node --test test/*.test.mjs"}
+}

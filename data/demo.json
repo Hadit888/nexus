@@ -1,0 +1,8 @@
+{
+  "data": [
+    {"chain":"Base","project":"demo-aerodrome","pool":"demo-1","symbol":"USDC / TOKEN-A","tvlUsd":2100000,"apy":3.9,"apyBase":2.7,"apyReward":1.2},
+    {"chain":"Base","project":"demo-aerodrome","pool":"demo-2","symbol":"WETH / TOKEN-B","tvlUsd":175000,"apy":22,"apyBase":7,"apyReward":15},
+    {"chain":"Base","project":"demo-aerodrome","pool":"demo-3","symbol":"WETH / TOKEN-C","tvlUsd":920000,"apy":null,"apyBase":5.4,"apyReward":null},
+    {"chain":"Base","project":"demo-aerodrome","pool":"demo-4","symbol":"USDC / TOKEN-D","tvlUsd":410000,"apy":9.2,"apyBase":6.9,"apyReward":2.3}
+  ]
+}

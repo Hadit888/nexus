@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090D">
+<title>AlvaroFi · Liquidity Intelligence</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+<script type="module" src="/hlb.mjs"></script>
+<script type="module" src="/rotation.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do danych</a>
+<div class="shell">
+  <aside class="rail">
+    <a href="#overview" class="wordmark"><span class="logo" aria-hidden="true"><i></i></span><span>Alvaro<span class="wordmark-accent">Fi</span></span></a>
+    <nav id="nav" aria-label="Nawigacja">
+      <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">◈</span>Overview</a>
+      <a href="#market"><span class="nav-icon" aria-hidden="true">▤</span>Liquidity Pools</a>
+      <a href="#hlb"><span class="nav-icon" aria-hidden="true">◇</span>HLB-01 Bot</a>
+      <a href="#strategies"><span class="nav-icon" aria-hidden="true">⇄</span>Strategies</a>
+      <a href="#analyst"><span class="nav-icon" aria-hidden="true">✧</span>AI Pool Analyst</a>
+      <a href="#portfolio"><span class="nav-icon" aria-hidden="true">▣</span>Portfolio</a>
+      <a href="#history"><span class="nav-icon" aria-hidden="true">⌁</span>Analytics</a>
+      <a href="#settings"><span class="nav-icon" aria-hidden="true">⚙</span>Settings</a>
+    </nav>
+    <a class="rail-base" href="#settings"><span class="base-icon" aria-hidden="true">B</span><span><strong>Base Mainnet</strong><small>Sieć danych</small></span></a>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="top">
+      <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Overview</strong></div>
+      <div class="top-actions"><span class="wallet-label">Tylko odczyt</span><button type="button" class="button wallet-button" id="wallet"><span aria-hidden="true">▣</span><span id="wallet-button-text">Connect Wallet</span></button></div>
+    </header>
+    <section class="hero glass" id="overview" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true"><div class="orb"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orb-dust"></div></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span aria-hidden="true"></span>Aerodrome Finance / Base</p>
+        <h1 id="hero-title">Liquidity<br>Intelligence<span aria-hidden="true">.</span></h1>
+        <p class="hero-subtitle">Smarter liquidity. Clearer risk. Better decisions.</p>
+        <div class="hero-controls">
+          <a href="#settings" class="network"><span class="network-dot" aria-hidden="true"></span>Base</a>
+          <div class="mode-selector" role="group" aria-label="Źródło danych"><button type="button" id="live" aria-pressed="true">Rynek</button><button type="button" id="demo" aria-pressed="false">Symulacja</button></div>
+        </div>
+      </div>
+    </section>
+    <div class="bar"><p id="status" role="status">Ładowanie danych rynku…</p><button type="button" class="small-button" id="reload"><span aria-hidden="true">↻</span> Odśwież</button></div>
+    <div class="metrics" id="metrics" aria-label="Podsumowanie katalogu"></div>
+    <section class="panel glass market-panel" id="market">
+      <div class="section-head">
+        <div><div class="section-label"><span aria-hidden="true">◈</span> MARKET INTELLIGENCE</div><h2>Liquidity Pools</h2><p id="coverage">Katalog obserwowanych pul Aerodrome</p></div>
+        <div class="controls">
+          <label>Para lub protokół<input type="search" id="filter" placeholder="Szukaj pul…"></label>
+          <label>Typ puli<select id="pool-type"><option value="all">Wszystkie</option><option value="classic">Classic</option><option value="concentrated">Slipstream</option><option value="unknown">Do weryfikacji</option></select></label>
+          <label>Sortuj według<select id="sort"><option value="tvl">TVL ↓</option><option value="volume">Wolumen 24 h ↓</option><option value="total">APY ↓</option><option value="feeApr">APR opłat ↓</option></select></label>
+        </div>
+      </div>
+      <div class="scroll market-scroll" tabindex="0" role="region" aria-label="Tabela rankingowa pul">
+        <table class="market-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Para tokenów</th><th scope="col">Protokół</th><th scope="col" class="numeric">TVL</th><th scope="col" class="numeric">APY / APR</th><th scope="col" class="numeric">Wolumen 24 h</th><th scope="col" class="numeric">Opłata swap</th><th scope="col">Ryzyko IL</th><th scope="col"><span class="sr-only">Porównanie</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="market-footer"><p class="foot" id="row-count" role="status"></p><p class="foot">Zmienność par: brak porównywalnej serii dla katalogu.</p><a href="#settings">Źródła i metodologia <span aria-hidden="true">↗</span></a></div>
+    </section>
+    <section class="panel glass" id="hlb" aria-labelledby="hlb-title">
+      <div class="section-head"><div><div class="section-label">HLB-01 · HYBRID LIQUIDITY</div><h2 id="hlb-title">Hybrid Liquidity Bot</h2><p>Rynek Base · wykonanie wyłącznie papierowe · silnik regułowy</p></div><span class="wallet-label">PAPER ONLY</span></div>
+      <p class="foot">Skan: WETH/USDC, cbBTC/WETH i USDC/USDbC. Ograniczony katalog dostawcy, standard i wspierana fabryka Slipstream. Wyniki scenariusza nie są zarobkiem ani backtestem.</p>
+      <form id="hlb-form">
+        <div class="selects">
+          <label>Portfel<select id="hlb-scope"><option value="treasury">Treasury</option><option value="user">Niezależny użytkownik</option></select></label>
+          <label>Tryb<select id="hlb-mode"><option value="approval">Approval · zatwierdź plan</option><option value="auto">Auto · zapis papierowy po ocenie</option></select></label>
+          <label>Budżet papierowy USD<input id="hlb-budget" type="number" min="100" max="10000000" value="10000" required></label>
+        </div>
+        <details class="data-details"><summary>Limity ryzyka i założenia scenariusza</summary>
+          <div class="hlb-fields">
+            <label>Min. TVL USD<input name="minTvl" data-group="limits" type="number" min="0" max="1000000000000" value="100000" required></label>
+            <label>Min. obrót 24 h USD<input name="minVolume24h" data-group="limits" type="number" min="0" max="1000000000000" value="10000" required></label>
+            <label>Maks. ocena ryzyka / 100<input name="maxRiskScore" data-group="limits" type="number" min="0" max="100" value="65" required></label>
+            <label>Maks. udział jednej puli %<input name="maxPoolPct" data-group="limits" type="number" min="1" max="100" value="30" required></label>
+            <label>Maks. Slipstream %<input name="maxConcentratedPct" data-group="limits" type="number" min="0" max="100" value="30" required></label>
+            <label>Maks. alokacja portfela %<input name="maxDeployedPct" data-group="limits" type="number" min="0" max="100" value="80" required></label>
+            <label>Maks. liczba pozycji<input name="maxPositions" data-group="limits" type="number" min="1" max="8" value="4" required></label>
+            <label>Horyzont dni<input name="days" data-group="assumptions" type="number" min="1" max="365" value="30" required></label>
+            <label>Udział dostępnych opłat (0–1)<input name="feeCapture" data-group="assumptions" type="number" min="0" max="1" step="0.01" value="0.5" required></label>
+            <label>Gaz round-trip USD / pozycja<input name="gasUsd" data-group="assumptions" type="number" min="0" max="20" step="0.01" value="2" required></label>
+            <label>Slippage każdej strony, bps<input name="slippageBps" data-group="assumptions" type="number" min="0" max="100" value="30" required></label>
+            <label>Przyszły stosunek cen (volatile)<input name="relativePriceRatio" data-group="assumptions" type="number" min="0.01" max="100" step="0.01" value="1.1" required></label>
+            <label>Założona strata stable %<input name="stableLossPct" data-group="assumptions" type="number" min="0" max="100" step="0.1" value="1" required></label>
+            <label>Założona strata Slipstream %<input name="concentratedLossPct" data-group="assumptions" type="number" min="0" max="100" step="0.1" value="5" required></label>
+            <label>Slipstream: czas w zakresie (0–1)<input name="concentratedUptime" data-group="assumptions" type="number" min="0" max="1" step="0.01" value="0.5" required></label>
+          </div>
+          <p class="foot">Gaz, slippage, udział opłat, zakres i straty są założeniami użytkownika. Brakujące nagrody są wyłączone z wyniku. Zmienność: cena bazowego tokena w USD, nie relacja cen pary. Risk score to heurystyka, nie prawdopodobieństwo straty. Stały limit świeżości 300 s, gazu 20 USD i slippage 100 bps; inne wartości dostępne przez API.</p>
+        </details>
+        <button class="button primary" type="submit" id="hlb-create">Utwórz nowy portfel papierowy</button>
+      </form>
+      <div class="controls hlb-actions"><button class="small-button" id="hlb-scan">Skanuj rynek</button><button class="small-button" id="hlb-evaluate" disabled>Oceń i przydziel</button><button class="small-button" id="hlb-approve" disabled>Zatwierdź plan papierowy</button><button class="small-button" id="hlb-monitor" disabled>Monitoruj pozycje</button></div>
+      <p id="hlb-status" class="foot" role="status">Utwórz portfel. Treasury i użytkownik mają osobne rejestry. Sesje wygasają po 24 h lub restarcie serwera.</p>
+      <div class="research-block"><p id="hlb-balance">Brak aktywnego portfela papierowego.</p></div>
+      <div class="scroll market-scroll hlb-results" tabindex="0" role="region" aria-label="Ranking HLB-01"><table><thead><tr><th>Pula / strategia</th><th>TVL / obrót 24 h</th><th>Opłata / APR brutto</th><th>Zmienność / nagrody</th><th>Ryzyko / ranking</th><th>Scenariusz przed gazem</th><th>Decyzja</th></tr></thead><tbody id="hlb-rankings"></tbody></table></div>
+      <div id="hlb-plan" class="research-block"></div>
+      <div id="hlb-positions" class="research-block"></div>
+      <div class="research-block">
+        <h3>Rotacja między sieciami</h3>
+        <p class="foot" id="hlb-rotation-description">cbBTC/USDC · 10 000 USD kapitału wirtualnego · 30 dni. Dane obu scenariuszy są symulowane.</p>
+        <div class="controls" aria-describedby="hlb-rotation-description">
+          <button type="button" class="small-button" id="hlb-rotation" data-scenario="opportunity">Symuluj okazję na Solanie</button>
+          <button type="button" class="small-button" id="hlb-rotation-costly" data-scenario="costly">Symuluj drogi transfer</button>
+        </div>
+        <p id="hlb-rotation-status" role="status"></p>
+        <div id="hlb-rotation-results" hidden>
+          <p id="hlb-rotation-balance"></p>
+          <div class="scroll market-scroll" tabindex="0" role="region" aria-label="Porównanie czterech decyzji">
+            <table><thead><tr><th scope="col">Decyzja</th><th scope="col">Koszt ruchu</th><th scope="col">Prognoza netto · 30 dni</th><th scope="col">Przewaga nad utrzymaniem</th></tr></thead><tbody id="hlb-rotation-candidates"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="lower">
+      <section class="panel glass" id="strategies">
+        <div class="section-head"><div><div class="section-label"><span aria-hidden="true">⇄</span> STRATEGIES</div><h2>Porównaj strategie</h2><p>Dwie pule z tego samego zbioru danych.</p></div></div>
+        <div class="selects"><label>Pula A<select id="pool-a"></select></label><label>Pula B<select id="pool-b"></select></label></div>
+        <div id="comparison" class="comparison"></div>
+        <div class="sliders">
+          <label>Zmiana składowej nagród <output id="reward-val" for="reward">−50%</output><input id="reward" type="range" min="-100" max="100" value="-50"></label>
+          <label>Zmiana ceny względnej <output id="ratio-val" for="ratio">+50%</output><input id="ratio" type="range" min="-90" max="200" value="50"></label>
+        </div>
+        <p class="foot">Model IL dotyczy pul volatile 50/50 o stałym iloczynie. Porównuje pozycję z trzymaniem tokenów przed opłatami i nagrodami. APR opłat to szacunek brutto oparty na wolumenie 24 h, bieżącej opłacie i TVL. Scenariusz nagród zmienia tylko składową APY nagród.</p>
+      </section>
+      <section class="panel glass analyst-panel" id="analyst">
+        <div class="section-label"><span aria-hidden="true">✧</span> RESEARCH</div><h2>AI Pool Analyst</h2>
+        <p id="analyst-pool">Wybierz pulę A.</p>
+        <label>Pula do analizy<select id="analyst-select"></select></label>
+        <div class="research-block"><h3>Ryzyko pozycji</h3><p id="analyst-risk">Wybierz pulę, żeby sprawdzić profil ryzyka.</p></div>
+        <div class="research-block provenance"><h3>Pochodzenie danych</h3><ul id="analyst-sources"></ul></div>
+        <button type="button" id="ask" class="button primary">Wyjaśnij korzyści i ryzyka <span aria-hidden="true">↗</span></button>
+        <div role="status" id="analysis"></div>
+      </section>
+    </div>
+    <section class="panel glass history-panel" id="history">
+      <div class="section-head"><div><div class="section-label"><span aria-hidden="true">⌁</span> ANALYTICS</div><h2>Historia puli A</h2><p id="history-source" role="status">Wybierz pulę w porównywarce.</p></div>
+        <label>Metryka<select id="history-metric"><option value="price">Cena tokena bazowego w USD</option><option value="apy">Raportowany APY puli</option></select></label>
+      </div>
+      <div class="plot-frame"><canvas id="plot" height="235" role="img" aria-describedby="history-source" hidden></canvas></div>
+      <details id="history-data" hidden><summary>Wartości wykresu</summary><div class="scroll"><table><thead><tr><th scope="col">Data UTC</th><th scope="col">Wartość</th></tr></thead><tbody id="history-rows"></tbody></table></div></details>
+      <p class="foot">Cena tokena i raportowany APY to osobne serie. Wynik pozycji LP zależy m.in. od punktu wejścia, zakresu, opłat i nagród.</p>
+    </section>
+    <div class="lower">
+      <section class="panel glass" id="portfolio">
+        <div class="section-label"><span aria-hidden="true">▣</span> PORTFOLIO</div><h2>Portfel Base</h2>
+        <p>Wyświetl publiczny adres i saldo natywnego ETH. Zgoda w portfelu obejmuje odczyt adresu.</p>
+        <button class="small-button" id="wallet-portfolio" type="button">Connect Wallet</button>
+        <p class="status portfolio-status" id="wallet-status" role="status" hidden></p>
+      </section>
+      <section class="panel glass" id="settings">
+        <div class="section-label"><span aria-hidden="true">⚙</span> SETTINGS</div><h2>Sieć i dane</h2>
+        <p>Base Mainnet · chain ID 8453</p>
+        <a href="#overview">Zmień tryb: Rynek lub Symulacja</a>
+        <details class="data-details" open><summary>Źródła i metodologia</summary><p>TVL, wolumen i historia ceny: GeckoTerminal. APY: DefiLlama po dopasowaniu adresu. Opłata: Base RPC lub stawka raportowana przez GeckoTerminal.</p></details>
+      </section>
+    </div>
+    <footer><strong>AlvaroFi</strong><span>Dane rynkowe i scenariusze edukacyjne</span></footer>
+  </main>
+</div>
+</body>
+</html>
