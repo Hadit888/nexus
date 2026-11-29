@@ -1,0 +1,29 @@
+name: Engineering task
+description: Scoped task for a Nexus engineering agent
+title: "[TASK] "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and acceptance criteria
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Responsible agent
+      options: [ATLAS, FORGE, NOVA, QUANT, CHAIN, SENTINEL, ORACLE]
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Base SHA, exact allowed files, dependencies and reviewers
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Required tests, data provenance, risks and founder approval scope
+    validations:
+      required: true
