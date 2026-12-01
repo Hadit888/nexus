@@ -21,3 +21,5 @@ Uruchom npm test w demo-web-mvp. Na Render wybierz Manual Deploy → Deploy late
 
 
 Panel pokazuje 100 ostatnich obserwacji i wykres ostatnich 30 obserwowanych dni UTC. Uśpiona instancja nie zbiera próbek.
+
+Panel ma przycisk **Połącz portfel** (MetaMask lub inny portfel EIP-1193). Odczytuje wyłącznie adres, sieć i saldo ETH w przeglądarce. Nie podpisuje, nie wysyła transakcji i nie przesyła adresu na serwer. Polityka CSP dopuszcza tylko skrypty z własnej domeny.

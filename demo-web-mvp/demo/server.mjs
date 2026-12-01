@@ -55,6 +55,11 @@ export function sampleMarket() {
   return pendingRead;
 }
 
+const assets = {
+  '/style.css': ['text/css', './style.css'],
+  '/wallet.mjs': ['text/javascript', './wallet.mjs'],
+  '/panel.mjs': ['text/javascript', './panel.mjs']
+};
 let pendingLogins = 0;
 export async function handleRequest(req, res) {
   const html = (status, body) => {
@@ -64,12 +69,13 @@ export async function handleRequest(req, res) {
   const redirect = target => { res.writeHead(303, {Location: target}); res.end(); };
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   try {
     const path = req.url.split('?')[0];
-    if (req.method === 'GET' && path === '/style.css') {
-      res.setHeader('Content-Type', 'text/css; charset=utf-8');
-      return res.end(readFileSync(new URL('./style.css', import.meta.url)));
+    const asset = req.method === 'GET' && assets[path];
+    if (asset) {
+      res.setHeader('Content-Type', asset[0] + '; charset=utf-8');
+      return res.end(readFileSync(new URL(asset[1], import.meta.url)));
     }
     const id = session(req);
     if (req.method === 'GET' && path === '/') return id ? html(200, dashboardPage(book?.history ?? [])) : redirect('/login');

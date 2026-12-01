@@ -1,8 +1,8 @@
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const money = new Intl.NumberFormat('pl-PL', {style:'currency',currency:'USD',currencyDisplay:'code'});
 const time = new Intl.DateTimeFormat('pl-PL',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'});
-function layout(title, body, authenticated=false) {
-  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title} · Nexus</title><link rel="stylesheet" href="/style.css"></head><body><header><div class="bar"><span class="brand"><i aria-hidden="true">◈</i> Nex<span>us</span></span><span class="badge">SYMULACJA · rynek Base</span>${authenticated ? '<form method="post" action="/logout"><button class="quiet">Wyloguj</button></form>' : ''}</div></header><main>${body}</main></body></html>`;
+function layout(title, body, authenticated=false, script='') {
+  return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${title} · Nexus</title><link rel="stylesheet" href="/style.css"></head><body><header><div class="bar"><span class="brand"><i aria-hidden="true">◈</i> Nex<span>us</span></span><span class="badge">SYMULACJA · rynek Base</span>${authenticated ? '<form method="post" action="/logout"><button class="quiet">Wyloguj</button></form>' : ''}</div></header><main>${body}</main>${script}</body></html>`;
 }
 export function loginPage(error='') {
   return layout('Logowanie', `<section class="glass login"><p class="kicker">HLB-01 / Aerodrome Base</p><h1>Zaloguj się</h1><p class="muted">Uzyskaj dostęp do panelu symulacji rotacji płynności.</p><form class="fields" action="/login" method="post"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Hasło<input name="password" type="password" autocomplete="current-password" required></label>${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}<button class="primary">Zaloguj się <span aria-hidden="true">→</span></button></form></section>`);
@@ -48,9 +48,11 @@ export function dashboardPage(history, error='') {
     <form method="post" action="/simulate"><button class="primary">Pobierz rynek i przelicz pozycję</button></form>
     <p>Nowa decyzja po co najmniej 5 min czasu łańcucha. Każde kliknięcie pobiera potwierdzony blok.</p></section>
     <section class="glass"><h2>Wynik papierowy</h2>${cards}</section></div>
+    <section class="glass"><h2>Portfel (tylko odczyt)</h2><p class="muted">Pokazuje adres, sieć i saldo ETH z Twojego portfela. Niczego nie podpisuje i nie wysyła transakcji.</p>
+    <button id="wallet" class="primary" type="button">Połącz portfel <span aria-hidden="true">→</span></button><p id="wallet-status" role="status" hidden></p></section>
     <section class="glass"><h2>Decyzja HLB-01</h2><p>${last?labels[last.decision]:'Brak obserwacji'}.
     ${last?.forecast!=null?`Szacowana przewaga LP przed kosztem ruchu: ${money.format(last.forecast)} na 30 dni.`:''}
     Ruch wymaga przewagi ponad 5 USD po koszcie. Model pełnego zakresu, 1 USDC = 1 USD.</p></section>
     <section class="glass"><h2>Wykres dzienny</h2>${dailyChart(history)}</section>
-    <section class="glass history"><h2>Ostatnie decyzje</h2><ol>${entries}</ol></section>`,true);
+    <section class="glass history"><h2>Ostatnie decyzje</h2><ol>${entries}</ol></section>`,true,'<script type="module" src="/panel.mjs"></script>');
 }
