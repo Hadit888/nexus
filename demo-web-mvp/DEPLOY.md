@@ -16,7 +16,10 @@
 | DEMO_PASSWORD_HASH | Hash scrypt z lokalnego .env |
 | SESSION_SECRET | Losowy sekret z lokalnego .env |
 | DATA_DIR | /var/data/alvarofi na zamontowanym dysku |
+| DATABASE_URL | Opcjonalnie: adres Postgres (np. Neon). Gdy ustawiony, księga jest w bazie i przeżywa restart na planie bez dysku |
 
-Bez trwałego dysku można przetestować demo, ustawiając DATA_DIR=/tmp/alvarofi. W takim wariancie restart lub kolejne wdrożenie może usunąć historię.
+Aby użyć DATABASE_URL, ustaw Build Command na `npm ci --omit=dev` (instaluje sterownik `pg`) zamiast `node --version`. Bez DATABASE_URL instalacja nie jest potrzebna.
+
+Bez trwałego dysku i bez DATABASE_URL można przetestować demo, ustawiając DATA_DIR=/tmp/alvarofi. W takim wariancie restart lub kolejne wdrożenie może usunąć historię.
 
 Dokumentacja: https://render.com/docs/deploy-node-express-app oraz https://render.com/docs/disks

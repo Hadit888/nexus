@@ -1,11 +1,11 @@
 import { createServer } from 'node:http';
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { readMarket } from './market.mjs';
 import { advance } from './paper.mjs';
+import { openStore } from './store.mjs';
 import { dashboardPage, loginPage } from './views.mjs';
 
 const derive = promisify(scrypt);
@@ -18,16 +18,8 @@ const secure = process.env.NODE_ENV === 'production';
 const cookieFlags = '; Path=/; HttpOnly; SameSite=Strict' + (secure ? '; Secure' : '');
 const ttl = 8 * 60 * 60;
 const sessions = new Map();
-const storage = process.env.DATA_DIR || './demo-data';
-mkdirSync(storage, { recursive: true });
-const historyFile = join(storage, 'base-paper-v1.json');
-let book = null;
-try {
-  book = JSON.parse(readFileSync(historyFile, 'utf8'));
-  if (!book?.market || !Array.isArray(book.history)) throw Error('Invalid paper ledger');
-} catch (error) {
-  if (error.code !== 'ENOENT') throw error;
-}
+const store = await openStore({ dir: process.env.DATA_DIR || './demo-data', databaseUrl: process.env.DATABASE_URL });
+let book = await store.load();
 
 const sign = id => createHmac('sha256', secret).update(id).digest('hex');
 function session(req) {
@@ -54,8 +46,7 @@ async function recordSimulation() {
   const market = await readMarket();
   const next = advance(book, market);
   if (next === book) return;
-  writeFileSync(historyFile + '.tmp', JSON.stringify(next), {mode:0o600});
-  renameSync(historyFile + '.tmp', historyFile);
+  await store.save(next);
   book = next;
 }
 
