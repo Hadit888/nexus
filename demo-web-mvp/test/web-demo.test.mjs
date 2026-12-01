@@ -26,7 +26,7 @@ test('Sesja, decyzja netto, historia i wylogowanie', async t => {
     await handler(req, res);
     return res;
   }
-  const badge = /SYMULACJA, dane przykładowe/;
+  const badge = /SYMULACJA/;
   assert.equal((await request('GET','/')).headers.Location, '/login');
   assert.match((await request('GET','/login')).body, badge);
   assert.equal((await request('POST','/simulate')).headers.Location, '/login');
@@ -41,16 +41,40 @@ test('Sesja, decyzja netto, historia i wylogowanie', async t => {
   const cookie = header.split(';')[0];
   const panel = await request('GET','/',{},cookie);
   assert.match(panel.body,badge);
-  assert.match(panel.body,/Uruchom symulację rotacji/);
+  assert.match(panel.body,/Pobierz rynek i przelicz pozycję/);
   assert.match(panel.body,/Aerodrome/);
   assert.equal((await request('GET','/wallet',{},cookie)).status,404);
+  let offline=false;
+  const word = n => '0x'+BigInt(n).toString(16).padStart(64,'0');
+  const hashBlock='0x'+'a'.repeat(64);
+  t.mock.method(globalThis,'fetch',async (_url,options)=>{
+    const {method,params}=JSON.parse(options.body);
+    if (offline) throw Error('offline');
+    const words={'0x0dfe1681':'0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+      '0xd21220a7':'0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf','0x3850c7bd':2n**96n,
+      '0xf3058399':0,'0x46141319':0,'0x1a686502':100};
+    let result;
+    if (method==='eth_chainId') result='0x2105';
+    else if (method==='eth_getBlockByNumber') result={number:'0x10',hash:hashBlock,timestamp:word(Math.floor(Date.now()/1000))};
+    else {
+      assert.equal(method,'eth_call');
+      assert.deepEqual(params[1],{blockHash:hashBlock,requireCanonical:true});
+      result=word(words[params[0].data]);
+    }
+    return {ok:true,json:async()=>({result})};
+  });
   assert.equal((await request('POST','/simulate',{},cookie)).headers.Location,'/');
-  const history = JSON.parse(readFileSync(join(dir,'history.json'),'utf8'));
-  assert.equal(history.length,1);
-  const row = history[0];
-  assert.equal(row.decision,row.advantage > 5 ? 'switch-pool' : 'hold');
-  assert.equal(row.advantage, Math.round((row.rotateNet-row.holdNet)*100)/100);
-  assert.ok(row.cost > 0);
+  const ledger=()=>readFileSync(join(dir,'base-paper-v1.json'),'utf8');
+  const saved=ledger();
+  const row=JSON.parse(saved).history[0];
+  assert.equal(row.decision,'OPEN');
+  assert.equal(row.equity,10000);
+  assert.equal(row.price,100);
+  await request('POST','/simulate',{},cookie);
+  assert.equal(ledger(),saved);
+  offline=true;
+  assert.equal((await request('POST','/simulate',{},cookie)).status,503);
+  assert.equal(ledger(),saved);
   assert.match((await request('GET','/',{},cookie)).body,/<time>/);
   const logout = await request('POST','/logout',{},cookie);
   assert.match(logout.headers['Set-Cookie'],/Max-Age=0/);
