@@ -41,8 +41,19 @@ export async function postgresStore(pool) {
   };
 }
 
+// Forgives a pasted `psql '...'` command, quotes and spaces; never echoes the value (it holds a password).
+export function cleanDatabaseUrl(raw) {
+  const text = String(raw).trim().replace(/^psql\s+/i, '').trim().replace(/^(['"])(.*)\1$/s, '$2').trim();
+  let url;
+  try { url = new URL(text); } catch { url = null; }
+  if (!url || !['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname)
+    throw Error('DATABASE_URL must be a postgresql://user:password@host/dbname connection string');
+  return text;
+}
+
 export async function openStore({ dir, databaseUrl }) {
   if (!databaseUrl) return fileStore(dir);
+  databaseUrl = cleanDatabaseUrl(databaseUrl);
   // Imported only when DATABASE_URL is set, so file mode needs no installed dependencies.
   const { default: pg } = await import('pg');
   const pool = new pg.Pool({ connectionString: databaseUrl, max: 2 });
