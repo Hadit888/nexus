@@ -44,6 +44,16 @@ test('Sesja, decyzja netto, historia i wylogowanie', async t => {
   assert.match(panel.body,/Pobierz rynek i przelicz pozycję/);
   assert.match(panel.body,/Aerodrome/);
   assert.equal((await request('GET','/wallet',{},cookie)).status,404);
+  assert.match(panel.body,/id="wallet"[^>]*>Połącz portfel/);
+  assert.match(panel.body,/<script type="module" src="\/panel\.mjs">/);
+  assert.match(panel.headers['Content-Security-Policy'],/script-src 'self'/);
+  assert.doesNotMatch(panel.headers['Content-Security-Policy'],/unsafe|connect-src|\*/);
+  assert.doesNotMatch((await request('GET','/login')).body,/<script/);
+  for (const file of ['/wallet.mjs','/panel.mjs']) {
+    const asset = await request('GET',file);
+    assert.equal(asset.status,200);
+    assert.match(asset.headers['Content-Type'],/^text\/javascript/);
+  }
   let offline=false;
   const word = n => '0x'+BigInt(n).toString(16).padStart(64,'0');
   const hashBlock='0x'+'a'.repeat(64);
