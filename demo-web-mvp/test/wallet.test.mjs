@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readWallet } from '../demo/wallet.mjs';
+import { listWallets, readWallet } from '../demo/wallet.mjs';
 
 const address = '0x' + 'ab'.repeat(20);
 function provider(answers) {
@@ -92,4 +92,14 @@ test('Panel: bez żadnego portfela pokazuje komunikat, a window.ethereum bez zg�
   await none.listeners.click();
   assert.equal(none.status.textContent, 'Nie wykryto portfela przeglądarkowego (np. MetaMask).');
   assert.equal(none.choices.hidden, true);
+});
+
+test('Lista portfeli: MetaMask pierwszy, TronLink pod window.ethereum nie udaje portfela przeglądarki', () => {
+  const metamask = { info: { name: 'MetaMask', rdns: 'io.metamask' }, provider: { id: 'mm' } };
+  const keplr = { info: { name: 'Keplr', rdns: 'app.keplr' }, provider: { id: 'kp' } };
+  const tron = { isTronLink: true, isMetaMask: true, request() {} };
+  assert.deepEqual(listWallets([keplr, metamask, keplr], tron).map(item => item.info.name), ['MetaMask', 'Keplr']);
+  const plain = { request() {} };
+  assert.deepEqual(listWallets([keplr], plain).map(item => item.info.name), ['Keplr', 'Portfel przeglądarki']);
+  assert.deepEqual(listWallets([], undefined), []);
 });

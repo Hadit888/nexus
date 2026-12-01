@@ -20,3 +20,12 @@ export async function readWallet(provider, authorize = false) {
   } catch { /* Address and chain remain usable if the balance request fails. */ }
   return {address,isBase:true,eth};
 }
+
+// Lista portfeli do wyboru: MetaMask pierwszy; wstrzyknięty window.ethereum tylko gdy to nie TronLink (udaje portfel Ethereum, a jest siecią Tron).
+export function listWallets(announced, ethereum) {
+  const wallets = announced.filter((item, index) => announced.findIndex(other => other.provider === item.provider) === index);
+  if (ethereum && !ethereum.isTronLink && !wallets.some(item => item.provider === ethereum)) {
+    wallets.push({ info: { name: 'Portfel przeglądarki' }, provider: ethereum });
+  }
+  return wallets.sort((a, b) => Number(b.info?.rdns === 'io.metamask') - Number(a.info?.rdns === 'io.metamask'));
+}
