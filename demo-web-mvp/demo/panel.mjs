@@ -1,4 +1,4 @@
-import { readWallet } from './wallet.mjs';
+import { listWallets, readWallet } from './wallet.mjs';
 
 // Read-only wallet view: address, network and ETH balance. Nothing is sent to the server or signed.
 const button = document.getElementById('wallet');
@@ -33,11 +33,7 @@ function discover() {
     window.dispatchEvent(new Event('eip6963:requestProvider'));
     setTimeout(() => {
       window.removeEventListener('eip6963:announceProvider', onAnnounce);
-      const wallets = announced.filter((item, index) => announced.findIndex(other => other.provider === item.provider) === index);
-      if (window.ethereum && !wallets.some(item => item.provider === window.ethereum)) {
-        wallets.push({ info: { name: 'Portfel przeglądarki' }, provider: window.ethereum });
-      }
-      wallets.sort((a, b) => Number(b.info?.rdns === 'io.metamask') - Number(a.info?.rdns === 'io.metamask'));
+      const wallets = listWallets(announced, window.ethereum);
       resolve(wallets);
     }, 300);
   });
