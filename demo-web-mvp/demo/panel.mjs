@@ -5,6 +5,25 @@ const button = document.getElementById('wallet');
 const status = document.getElementById('wallet-status');
 let connected = false;
 let current = 0;
+let found;
+
+// EIP-6963: wallets announce themselves, so MetaMask is found even when another wallet owns window.ethereum.
+function discover() {
+  found ??= new Promise(resolve => {
+    const announced = [];
+    const onAnnounce = event => { if (event.detail?.provider) announced.push(event.detail); };
+    window.addEventListener('eip6963:announceProvider', onAnnounce);
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+    setTimeout(() => {
+      window.removeEventListener('eip6963:announceProvider', onAnnounce);
+      const pick = announced.find(item => item.info?.rdns === 'io.metamask') ?? announced[0];
+      const provider = pick?.provider ?? window.ethereum;
+      for (const name of ['accountsChanged', 'chainChanged']) provider?.on?.(name, () => refresh(false));
+      resolve(provider);
+    }, 300);
+  });
+  return found;
+}
 
 function show(text) {
   status.hidden = !text;
@@ -19,7 +38,8 @@ async function refresh(authorize) {
   show('Odczyt portfela…');
   button.disabled = true;
   try {
-    const info = await readWallet(window.ethereum, authorize);
+    const provider = await discover();
+    const info = await readWallet(provider, authorize);
     if (current !== request) return;
     connected = Boolean(info);
     show(!info ? 'Nie udostępniono adresu.' : info.address + (info.isBase
@@ -28,7 +48,7 @@ async function refresh(authorize) {
     label();
   } catch (error) {
     if (current === request) show(error.code === 4001 ? 'Dostęp do adresu nie został udzielony.'
-      : window.ethereum ? 'Odczyt portfela jest niedostępny.' : 'Nie wykryto portfela przeglądarkowego (np. MetaMask).');
+      : /Brak portfela/.test(error.message) ? 'Nie wykryto portfela przeglądarkowego (np. MetaMask).' : 'Odczyt portfela jest niedostępny.');
   } finally {
     if (current === request) button.disabled = false;
   }
@@ -41,4 +61,4 @@ button.addEventListener('click', () => {
   show('');
   label();
 });
-for (const name of ['accountsChanged', 'chainChanged']) window.ethereum?.on?.(name, () => refresh(false));
+discover();
