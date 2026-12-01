@@ -8,9 +8,12 @@ if (!existsSync('.env') && !process.env.DEMO_PASSWORD_HASH && process.env.NODE_E
   if (result.status !== 0) process.exit(1);
 }
 if (existsSync('.env')) process.loadEnvFile('.env');
-const {handleRequest} = await import('./demo/server.mjs');
+const {handleRequest, sampleMarket} = await import('./demo/server.mjs');
 const {createServer} = await import('node:http');
 const server = createServer(handleRequest);
 server.listen(Number(process.env.PORT || 4174), process.env.HOST || '0.0.0.0', () => {
-  console.log('AlvaroFi · port ' + server.address().port);
+  const sample = () => sampleMarket().catch(() => console.warn('Odczyt rynku niedostępny.'));
+  sample();
+  setInterval(sample, 300000).unref();
+  console.log('Nexus · port ' + server.address().port);
 });
