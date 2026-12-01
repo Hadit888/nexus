@@ -45,6 +45,7 @@ test('Sesja, decyzja netto, historia i wylogowanie', async t => {
   assert.match(panel.body,/Aerodrome/);
   assert.equal((await request('GET','/wallet',{},cookie)).status,404);
   assert.match(panel.body,/id="wallet"[^>]*>Połącz portfel/);
+  assert.match(panel.body,/id="wallet-choices"[^>]*hidden/);
   assert.match(panel.body,/<script type="module" src="\/panel\.mjs">/);
   assert.match(panel.headers['Content-Security-Policy'],/script-src 'self'/);
   assert.doesNotMatch(panel.headers['Content-Security-Policy'],/unsafe|connect-src|\*/);

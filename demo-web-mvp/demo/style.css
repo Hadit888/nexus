@@ -2,3 +2,4 @@
 
 .glass a {color:#edd599}
 .history li div {overflow-wrap:anywhere}
+.wallet-choices{display:grid;gap:.5rem;margin-top:.75rem}.wallet-choices[hidden]{display:none}

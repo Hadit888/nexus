@@ -49,7 +49,7 @@ export function dashboardPage(history, error='') {
     <p>Nowa decyzja po co najmniej 5 min czasu łańcucha. Każde kliknięcie pobiera potwierdzony blok.</p></section>
     <section class="glass"><h2>Wynik papierowy</h2>${cards}</section></div>
     <section class="glass"><h2>Portfel (tylko odczyt)</h2><p class="muted">Pokazuje adres, sieć i saldo ETH z Twojego portfela. Niczego nie podpisuje i nie wysyła transakcji.</p>
-    <button id="wallet" class="primary" type="button">Połącz portfel <span aria-hidden="true">→</span></button><p id="wallet-status" role="status" hidden></p></section>
+    <button id="wallet" class="primary" type="button">Połącz portfel <span aria-hidden="true">→</span></button><p id="wallet-status" role="status" hidden></p><div id="wallet-choices" class="wallet-choices" hidden></div></section>
     <section class="glass"><h2>Decyzja HLB-01</h2><p>${last?labels[last.decision]:'Brak obserwacji'}.
     ${last?.forecast!=null?`Szacowana przewaga LP przed kosztem ruchu: ${money.format(last.forecast)} na 30 dni.`:''}
     Ruch wymaga przewagi ponad 5 USD po koszcie. Model pełnego zakresu, 1 USDC = 1 USD.</p></section>
