@@ -1,3 +1,4 @@
+import { evaluatePaperPlan } from '../backend/src/bots/hybrid-liquidity/rotation.ts';
 // Full-range approximation. Raw liquidity units use 6 decimals for token0, 8 for token1.
 const capital = 10000;
 const day = 86400000;
@@ -33,10 +34,22 @@ export function advance(previous, market) {
     const ratio = p/old.price;
     const drag = value*(1-2*Math.sqrt(ratio)/(1+ratio));
     forecast=(hypotheticalFees-drag)*30*day/(market.timestamp-old.timestamp);
-    const enter = pos.mode==='HOLD' && forecast-potentialCost>5;
-    const exit = pos.mode==='LP' && -forecast-potentialCost>5;
+    const enter = pos.mode === 'HOLD';
+    const annualPct = forecast / value * 365 / 30 * 100;
+    const candidate = (decision, feesApr, cost, btcExposure) => ({
+      decision, feesApr, rewardsApr:0, uncertaintyApr:0, btcExposure, hoursOffline:0,
+      costsUsd:{entry:cost, exit:0, swap:0, bridge:0}
+    });
+    const exposure = btc*p/value;
+    const plan = {
+      capitalUsd:value, horizonDays:30, observedAtMs:market.timestamp,
+      quoteExpiresAtMs:market.timestamp+60000,
+      limits:{maxDataAgeMs:300000,maxCostUsd:value*0.05,maxBtcExposure:0.6,minAdvantageUsd:5},
+      candidates:[candidate('hold', enter ? 0 : annualPct, 0, exposure),
+        candidate('switch-pool', enter ? annualPct : 0, potentialCost, enter ? 0.5 : exposure)]
+    };
     decision='KEEP';
-    if ((enter || exit) && value>potentialCost) {
+    if (evaluatePaperPlan(plan,market.timestamp).decision === 'switch-pool') {
       cost=potentialCost;
       costs+=cost;
       realizedIL+=legIL;
@@ -54,5 +67,5 @@ export function advance(previous, market) {
   const row={at:market.timestamp,block:market.block,decision,price:p,mode:pos.mode,earned,cost,
     fees:feeValue,costs,il:realizedIL+legIL,equity,hold,versus:equity-hold,pnl:equity-capital,forecast};
   if (!Object.values(row).every(v=>typeof v!=='number'||Number.isFinite(v))) throw Error('Invalid paper valuation');
-  return {initial,market,position:pos,fees,costs,realizedIL,history:[row,...(previous?.history??[]).slice(0,99)]};
+  return {initial,market,position:pos,fees,costs,realizedIL,history:[row,...(previous?.history??[])]};
 }

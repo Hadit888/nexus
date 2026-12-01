@@ -59,6 +59,11 @@ async function recordSimulation() {
   book = next;
 }
 
+export function sampleMarket() {
+  pendingRead ??= recordSimulation().finally(() => { pendingRead = undefined; });
+  return pendingRead;
+}
+
 let pendingLogins = 0;
 export async function handleRequest(req, res) {
   const html = (status, body) => {
@@ -106,8 +111,7 @@ export async function handleRequest(req, res) {
       return redirect('/login');
     }
     try {
-      pendingRead ??= recordSimulation().finally(() => { pendingRead = undefined; });
-      await pendingRead;
+      await sampleMarket();
     } catch {
       return html(503,dashboardPage(book?.history ?? [], 'Odczyt lub zapis niedostępny. Zachowano ostatni stan.'));
     }
