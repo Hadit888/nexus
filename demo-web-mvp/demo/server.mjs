@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { createPaperPlan, evaluatePaperPlan } from '../backend/src/bots/hybrid-liquidity/rotation.ts';
+import { readMarket } from './market.mjs';
+import { advance } from './paper.mjs';
 import { dashboardPage, loginPage } from './views.mjs';
 
 const derive = promisify(scrypt);
@@ -19,15 +20,13 @@ const ttl = 8 * 60 * 60;
 const sessions = new Map();
 const storage = process.env.DATA_DIR || './demo-data';
 mkdirSync(storage, { recursive: true });
-const historyFile = join(storage, 'history.json');
-let history;
+const historyFile = join(storage, 'base-paper-v1.json');
+let book = null;
 try {
-  history = JSON.parse(readFileSync(historyFile, 'utf8'));
-  if (!Array.isArray(history)) throw new Error('Niepoprawna historia.');
-  history = history.slice(0, 30);
+  book = JSON.parse(readFileSync(historyFile, 'utf8'));
+  if (!book?.market || !Array.isArray(book.history)) throw Error('Invalid paper ledger');
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
-  history = [];
 }
 
 const sign = id => createHmac('sha256', secret).update(id).digest('hex');
@@ -50,20 +49,14 @@ async function form(req) {
   return new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
 }
 
-function recordSimulation() {
-  const now = Date.now();
-  const plan = createPaperPlan('opportunity', 10000, now, 'base');
-  plan.candidates = plan.candidates.filter(row => ['switch-pool', 'hold'].includes(row.decision));
-  // Each click is an independent comparison with the same example starting position.
-  const evaluation = evaluatePaperPlan(plan, now);
-  const hold = evaluation.candidates.find(row => row.decision === 'hold');
-  const rotate = evaluation.candidates.find(row => row.decision === 'switch-pool');
-  const row = {at: new Date(now).toISOString(), decision: evaluation.decision,
-    advantage: rotate.advantageUsd, cost: rotate.costUsd, holdNet: hold.netReturnUsd, rotateNet: rotate.netReturnUsd};
-  const next = [row, ...history.slice(0, 29)];
-  writeFileSync(historyFile + '.tmp', JSON.stringify(next), {mode: 0o600});
+let pendingRead;
+async function recordSimulation() {
+  const market = await readMarket();
+  const next = advance(book, market);
+  if (next === book) return;
+  writeFileSync(historyFile + '.tmp', JSON.stringify(next), {mode:0o600});
   renameSync(historyFile + '.tmp', historyFile);
-  history = next;
+  book = next;
 }
 
 let pendingLogins = 0;
@@ -83,7 +76,7 @@ export async function handleRequest(req, res) {
       return res.end(readFileSync(new URL('./style.css', import.meta.url)));
     }
     const id = session(req);
-    if (req.method === 'GET' && path === '/') return id ? html(200, dashboardPage(history)) : redirect('/login');
+    if (req.method === 'GET' && path === '/') return id ? html(200, dashboardPage(book?.history ?? [])) : redirect('/login');
     if (req.method === 'GET' && path === '/login') return id ? redirect('/') : html(200, loginPage());
     if (req.method !== 'POST' || !['/login', '/logout', '/simulate'].includes(path)) throw denied(404);
     const origin = req.headers.origin;
@@ -112,7 +105,12 @@ export async function handleRequest(req, res) {
       res.setHeader('Set-Cookie', 'alvaro_session=; Max-Age=0' + cookieFlags);
       return redirect('/login');
     }
-    recordSimulation();
+    try {
+      pendingRead ??= recordSimulation().finally(() => { pendingRead = undefined; });
+      await pendingRead;
+    } catch {
+      return html(503,dashboardPage(book?.history ?? [], 'Odczyt lub zapis niedostępny. Zachowano ostatni stan.'));
+    }
     return redirect('/');
   } catch (error) {
     return html(error.status || 500, loginPage(error.status ? 'Żądanie zostało odrzucone.' : 'Operacja chwilowo niedostępna.'));
