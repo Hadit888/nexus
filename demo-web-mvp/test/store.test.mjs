@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileStore, openStore, postgresStore } from '../demo/store.mjs';
+import { cleanDatabaseUrl, fileStore, openStore, postgresStore } from '../demo/store.mjs';
 
 const book = { market: { block: 1 }, history: [{ at: 1, block: 1 }] };
 
@@ -69,4 +69,13 @@ test('openStore bez DATABASE_URL używa pliku', async t => {
   assert.equal(store.kind, 'file');
   await store.save(book);
   assert.equal(JSON.parse(readFileSync(join(dir, 'base-paper-v1.json'), 'utf8')).history.length, 1);
+});
+
+test('DATABASE_URL: wybacza psql, cudzysłowy i spacje, a błędny zapis odrzuca bez ujawniania wartości', () => {
+  const url = 'postgresql://u:secret@ep-x.neon.tech/db?sslmode=require';
+  assert.equal(cleanDatabaseUrl(url), url);
+  assert.equal(cleanDatabaseUrl(`  psql '${url}'\n`), url);
+  assert.equal(cleanDatabaseUrl(`"${url}"`), url);
+  for (const bad of ['base', 'psql', 'https://example.com', 'postgresql://', 'postgres://u:secret@/db'])
+    assert.throws(() => cleanDatabaseUrl(bad), error => /must be a postgresql:\/\//.test(error.message) && !error.message.includes('secret'));
 });
